@@ -61,6 +61,7 @@ function pickAo(){
   if (!a || !all.has(a)) try { a = localStorage.getItem("aoq-ao") } catch(e) {}
   if (!a || !all.has(a)){ const c = {}; WORKOUTS.forEach(w => c[w.ao] = (c[w.ao]||0) + w.n); a = Object.entries(c).sort((x,y) => y[1]-x[1])[0][0] }
   AO = a; $("aoSel").value = a;
+  const u = new URL(location.href); u.searchParams.set("ao", a); history.replaceState(null, "", u.pathname + u.search + u.hash);   // shared links open this AO
 }
 
 // ---- Date range picker (shared) ----------------------------------------------

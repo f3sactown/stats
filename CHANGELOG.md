@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.40.0 (build 67) - 2026-12-02
+
+- New Share button at the top right of every page. It shares a link that opens the page exactly as shown: date range and comparison, the PAX Vault's PAX and leaderboard tab, and Site Query's AO. Phones get the share sheet; computers copy the link, with a "Link copied" note.
+- The page address now always matches the screen, including a range or AO remembered from an earlier visit. The PAX Vault's leaderboard tab is in the address too (&board=…).
+
 ## v1.39.0 (build 66) - 2026-12-02
 
 - PAX Vault: "Region tables" are now "Leaderboards" and show where the selected PAX ranks. Each tab shows the top 10, then a gap, then the PAX's own row (highlighted, with their rank) and 2 PAX either side. A rank column and "Name: #150 of 299" were added. The table search is gone; Show all still lists everyone.

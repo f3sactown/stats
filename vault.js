@@ -131,6 +131,7 @@ function hashRange(){
 }
 function writeHash(key){
   const h = new URLSearchParams(); if (WHO) h.set("pax", WHO); if (key && key !== "all") h.set("range", key);
+  try { if (TBL.tab !== "pax") h.set("board", TBL.tab) } catch(e) {}   // the leaderboard tab, for shared links
   history.replaceState(null, "", location.pathname + location.search + (h.toString() ? "#" + h.toString() : ""));
 }
 const picker = makeRangePicker({
@@ -152,6 +153,7 @@ function loadState(){
   if (!who) try { who = (JSON.parse(localStorage.getItem("vault")) || {}).who } catch(e) {}
   WHO = who && PAX.has(who) ? who : null;
   if (WHO) $("find").value = WHO;
+  const board = h.get("board"); if (board && TABLES[board]) TBL.tab = board;
   CUR = picker.pick();
 }
 
@@ -494,7 +496,7 @@ function regionTable(){
   $("tblCount").textContent = me >= 0 ? `${WHO}: #${fmt(me + 1)} of ${fmt(rows.length)}` : `${fmt(rows.length)} PAX`;
   EXPORT_ROWS = rows; $("tblExport").hidden = !EXPORTABLE.includes(TBL.tab) || !rows.length;
 }
-$("tblTabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; TBL.tab = b.dataset.tab; TBL.all = false; regionTable() });
+$("tblTabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; TBL.tab = b.dataset.tab; TBL.all = false; regionTable(); writeHash(picker.keyOf(CUR)) });
 $("tblTabs").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const ks = Object.keys(TABLES), i = ks.indexOf(TBL.tab); TBL.tab = ks[(i + (e.key === "ArrowRight" ? 1 : ks.length - 1)) % ks.length]; TBL.all = false; regionTable(); $("tblTabs").querySelector('[aria-selected="true"]').focus(); e.preventDefault() });
 $("tbl").addEventListener("click", e => { const b = e.target.closest("button[data-sort]"); if (!b) return; const st = TBL.sort[TBL.tab], k = b.dataset.sort; if (st.key === k) st.dir *= -1; else { st.key = k; st.dir = k === "name" ? 1 : -1 } regionTable() });
 $("tblMore").addEventListener("click", () => { TBL.all = !TBL.all; regionTable() });

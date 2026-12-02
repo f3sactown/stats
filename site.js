@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.39.0";
-const APP_BUILD = 66;
+const APP_VERSION = "1.40.0";
+const APP_BUILD = 67;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -145,6 +145,26 @@ function fitSplashLogo(img, stage){
     img.src = CONFIG.logo || fallbackLogo();
   });
   if (document.body.dataset.title) document.title = pageTitle(document.body.dataset.title);
+
+  // ---- Share: a link to this page exactly as shown (range, comparison, PAX, AO… are all in the address)
+  const head = document.querySelector(".wrap > header");
+  if (head && !SETUP_NEEDED){
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "share-btn"; btn.setAttribute("aria-label", "Share a link to this page as shown");
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span>`;
+    head.appendChild(btn);
+    const toast = text => {
+      let t = document.querySelector(".share-toast"); if (!t){ t = document.createElement("div"); t.className = "share-toast"; t.setAttribute("role", "status"); document.body.appendChild(t) }
+      t.textContent = text; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200);
+    };
+    btn.addEventListener("click", async () => {
+      const url = location.href, title = document.title;
+      const phone = matchMedia("(pointer: coarse)").matches;
+      if (phone && navigator.share){ try { await navigator.share({title, url}); return } catch(e) { if (e && e.name === "AbortError") return } }
+      try { await navigator.clipboard.writeText(url); toast("Link copied: it opens this page as shown") }
+      catch(e) { prompt("Copy this link:", url) }
+    });
+  }
 
   // ---- Not set up yet: explain which repository variables to set, instead of the stats
   if (SETUP_NEEDED) showSetup();

@@ -210,7 +210,9 @@ function makeRangePicker(o){
     pick(keep){
       let r = keep ? fromKey(keyOf(keep)) : fromKey(readKey());
       if (!r) try { r = fromKey(localStorage.getItem(o.storageKey)) } catch(e) {}
-      return cur = r || fromKey(o.defaultKey || "this-year");
+      cur = r || fromKey(o.defaultKey || "this-year");
+      try { writeKey(keyOf(cur)) } catch(e) {}   // the address always says what's shown, so a shared link opens the same view
+      return cur;
     },
     draw(r){
       cur = r;
