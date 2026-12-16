@@ -75,6 +75,13 @@ function makeRangePicker(o){
     </div>`;
   const q = s => el.querySelector(s), btn = q(".pick-btn"), pop = q(".pick-pop"), dS = q(".d-start"), dE = q(".d-end"), err = q(".pick-err");
   let cur = null;
+  // The latest day a range can reach: today when looking ahead, otherwise the last day with data
+  // ("Last Updated"), so ranges never run past it — This month on Dec 15 with data to Dec 12 is Dec 1 – Dec 12
+  const ceil = () => {
+    const t = pickToday(); if (o.future) return t + 366;
+    let l; try { l = o.last() } catch(e) {}
+    return Number.isFinite(l) ? Math.min(t, l) : t;
+  };
 
   // ---- ranges and their default comparison
   // A calendar quarter, as its number (1–4), or 0
@@ -121,15 +128,16 @@ function makeRangePicker(o){
       {k:"all",        label:"All time",     a:o.first(),        b:Math.max(t, o.last())},
       ...[1,2,3,4].map(n => quarterRange(y, n))   // this year's quarters, all four
     ];
+    const c = ceil(), e = Math.max(pickYmd(y,m,1), c), de = pickD(e), em = de.getUTCMonth(), eday = de.getUTCDate();
     return [
-      {k:"this-month", label:"This month",   a:pickYmd(y,m,1),   b:t,                  dpa:pickYmd(y,m-1,1), dpb:Math.min(pickYmd(y,m-1,day), pickYmd(y,m,0)), dprior:"same days last month"},
+      {k:"this-month", label:"This month",   a:pickYmd(y,m,1),   b:e,                  dpa:pickYmd(y,m-1,1), dpb:Math.min(pickYmd(y,m-1,eday), pickYmd(y,m,0)), dprior:"same days last month"},
       {k:"last-month", label:"Last month",   a:pickYmd(y,m-1,1), b:pickYmd(y,m,0),     dpa:pickYmd(y,m-2,1), dpb:pickYmd(y,m-1,0), dprior:"the month before"},
-      {k:"last-30",    label:"Last 30 days", a:t-29,             b:t},
-      {k:"last-90",    label:"Last 90 days", a:t-89,             b:t},
-      {k:"this-year",  label:"This year",    a:pickYmd(y,0,1),   b:t,                  dpa:pickYmd(y-1,0,1), dpb:pickYmd(y-1,m,day), dprior:"same span last year"},
+      {k:"last-30",    label:"Last 30 days", a:c-29,             b:c},
+      {k:"last-90",    label:"Last 90 days", a:c-89,             b:c},
+      {k:"this-year",  label:"This year",    a:pickYmd(y,0,1),   b:e,                  dpa:pickYmd(y-1,0,1), dpb:pickYmd(y-1,em,eday), dprior:"same span last year"},
       {k:"last-year",  label:"Last year",    a:pickYmd(y-1,0,1), b:pickYmd(y-1,11,31), dpa:pickYmd(y-2,0,1), dpb:pickYmd(y-2,11,31), dprior:String(y-2)},
-      {k:"all",        label:"All time",     a:o.first(),        b:Math.max(t, o.last())},
-      ...[1,2,3,4].map(n => ({...quarterRange(y, n), future: pickYmd(y, (n-1)*3, 1) > t}))   // this year's quarters
+      {k:"all",        label:"All time",     a:o.first(),        b:c},
+      ...[1,2,3,4].map(n => { const q = quarterRange(y, n); return {...q, b:Math.min(q.b, Math.max(q.a, c)), future: q.a > c} })   // this year's quarters
     ];
   }
   // A range that's exactly a calendar quarter keeps its quarter key (2026-q2), so links and the Q buttons match
@@ -150,8 +158,10 @@ function makeRangePicker(o){
     let base = null, m;
     if ((m = /^p(\d{4})$/.exec(k))) base = custom(pickYmd(+m[1],0,1), pickYmd(+m[1],11,31));
     else if ((m = /^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/.exec(k))){ const a = pickFromIso(m[1]), b = pickFromIso(m[2]); if (a != null && b != null && a <= b) base = custom(a, b) }
-    else if ((m = /^(\d{4})-q([1-4])$/.exec(k))) base = quarterRange(+m[1], +m[2]);   // any year's quarter
+    else if ((m = /^(\d{4})-q([1-4])$/.exec(k))) base = presets().find(p => p.k === k) || quarterRange(+m[1], +m[2]);   // any year's quarter
     else base = presets().find(p => p.k === k) || null;
+    // a saved or shared range that runs past the last day with data stops there
+    if (base && !o.future && base.b > ceil() && base.a <= ceil() && base.b !== ceil()) base = base.quarter ? {...base, b:ceil()} : custom(base.a, ceil());
     return base ? withCompare(base, parseCmp(c)) : null;
   }
   function keyOf(r){
@@ -162,6 +172,13 @@ function makeRangePicker(o){
 
   // ---- stepping: by month / year when the range is whole months / a year (or this month / this year), else by its length
   function stepped(r, dir){
+    const s = steppedRaw(r, dir), c = ceil();
+    if (s.b <= c || s.a > c) return s;
+    // stepping into the current month / year lands on This month / This year, else the range stops at the ceiling
+    const p = presets().find(p => p.a === s.a && (p.k === s.k || p.k === "this-month" || p.k === "this-year"));
+    return p || custom(s.a, c);
+  }
+  function steppedRaw(r, dir){
     const da = pickD(r.a), db = pickD(r.b), y = da.getUTCFullYear(), m = da.getUTCMonth(), monthEnd = pickD(r.b + 1).getUTCDate() === 1;
     if (r.k === "this-year" || r.k === "last-year" || (m === 0 && da.getUTCDate() === 1 && db.getUTCMonth() === 11 && db.getUTCDate() === 31 && db.getUTCFullYear() === y))
       return custom(pickYmd(y + dir, 0, 1), pickYmd(y + dir, 11, 31));
@@ -174,7 +191,7 @@ function makeRangePicker(o){
 
   function close(refocus){ if (pop.hidden) return; pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus() }
   function open(){
-    const lo = pickIso(o.first()), hi = pickIso(Math.max(pickToday() + (o.future ? 366 : 0), o.last()));
+    const lo = pickIso(o.first()), hi = pickIso(o.future ? Math.max(ceil(), o.last()) : ceil());
     for (const i of [dS, dE]) { i.min = lo; i.max = hi }
     dS.value = pickIso(cur.a); dE.value = pickIso(cur.b); err.textContent = "";
     if (withCmp) drawCmp();
@@ -202,6 +219,7 @@ function makeRangePicker(o){
     const a = pickFromIso(dS.value), b = pickFromIso(dE.value);
     if (a == null || b == null) { err.textContent = "Pick both a start and an end date."; return }
     if (a > b) { err.textContent = "The start date has to be on or before the end date."; return }
+    if (!o.future && b > ceil()) { err.textContent = `The data runs to ${pickLong(ceil())}, so the end date can't be later.`; return }
     set(carry(custom(a, b)));
   });
   // ---- compare to
@@ -245,7 +263,7 @@ function makeRangePicker(o){
       const ps = presets(), btn = p => `<button type="button" data-k="${p.k}" aria-pressed="${p.k===r.k}"${p.future ? " disabled" : ""}>${p.quarter ? `Q${p.quarter}` : p.label}</button>`;
       q(".pick-presets").innerHTML = ps.filter(p => !p.quarter).map(btn).join("")
         + `<div class="pick-q" role="group" aria-label="Quarters of ${pickD(pickToday()).getUTCFullYear()}"><span>${pickD(pickToday()).getUTCFullYear()}</span>${ps.filter(p => p.quarter).map(btn).join("")}</div>`;
-      el.querySelector('.pick-step[data-d="1"]').disabled = r.b >= Math.max(pickToday() + (o.future ? 366 : 0), o.last());
+      el.querySelector('.pick-step[data-d="1"]').disabled = r.b >= (o.future ? Math.max(ceil(), o.last()) : ceil());
       el.querySelector('.pick-step[data-d="-1"]').disabled = r.a <= o.first();
       const d = fromKey(defKey()); q(".pick-reset").hidden = !d || keyOf(d) === keyOf(r);
     },

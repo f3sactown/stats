@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.54.3 (build 93) - 2026-12-15
+
+- 
+
 ## v1.54.2 (build 92) - 2026-12-15
 
 - Dates with 2-digit years (e.g. 7/22/23) are now read, in workout dates and Roster Date Joined. Sheets formatted that way showed "Couldn't read the sheet: no workouts found" because every row was skipped. Found on F3 Plumas Lake.
