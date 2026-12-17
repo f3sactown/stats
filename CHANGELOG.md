@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.59.2 (build 103) - 2026-12-17
+
+- F3versaries: anniversaries still to come in the range get a green "Coming up" tag (past ones stay greyed out, today's highlighted), and the subtitle says how many are coming up and what the shading means.
+- F3versaries: the Copy list button stays on one line.
+
 ## v1.59.1 (build 102) - 2026-12-17
 
 - PAX Vault cards: Posts, Q's and Q Source now say how many of their count are verified downrange entries, e.g. "#13 of 335 PAX · 2 downrange" or "2 Q'd · last Dec 4 · 1 downrange (1 Q'd)". No new cards.

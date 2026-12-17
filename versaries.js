@@ -76,12 +76,12 @@ function render(){
   const breakdown = Object.keys(by).map(Number).sort((a, b) => a - b).map(y => `${by[y]} ${ordinal(y)}`).join(", ");
   $("listTitle").textContent = NAME;
   $("listSub").textContent = !HAS_FNG() ? "Needs the FNG column in the workout data (see Settings › Site setup)."
-    : ROWS.length ? `${fmt(ROWS.length)} ${ROWS.length === 1 ? NAME.replace(/ies$/, "y") : NAME} in ${rangeLabel()}: ${breakdown}. By date; today's are highlighted.`
+    : ROWS.length ? `${fmt(ROWS.length)} ${ROWS.length === 1 ? NAME.replace(/ies$/, "y") : NAME} in ${rangeLabel()}: ${breakdown}. ${(n => n ? `${fmt(n)} coming up. ` : "")(ROWS.filter(r => r.t > now).length)}By date: past ones are greyed out, today's are highlighted and coming up ones are tagged.`
     : `No ${NAME} in ${rangeLabel()}.`;
   $("vtab").innerHTML = `<thead><tr><th class="l">Date</th><th class="l">PAX</th><th>Year</th><th class="l">Started</th><th>Posts</th><th class="l">Last post</th></tr></thead><tbody>${
     ROWS.map(r => `<tr class="${r.t === now ? "today" : r.t < now ? "past" : ""}">
       <td class="l">${DOW[dOf(r.t).getUTCDay()]} ${short(r.t)}${dOf(r.t).getUTCFullYear() !== dOf(now).getUTCFullYear() ? `, ${dOf(r.t).getUTCFullYear()}` : ""}</td>
-      <td class="name">${vaultLink(r.name)}</td>
+      <td class="name">${vaultLink(r.name)}${r.t > now ? `<span class="soon">Coming up</span>` : ""}</td>
       <td><span class="yrs">${ordinal(r.years)}</span></td>
       <td class="l">${long(r.start.t)}<small>${r.start.src === "fng" ? `FNG at ${esc(r.first.ao)}` : SRC[r.start.src]}</small></td>
       <td>${fmt(r.posts)}</td>
