@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.58.1";
-const APP_BUILD = 100;
+const APP_VERSION = "1.59.0";
+const APP_BUILD = 101;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -24,6 +24,7 @@ const SETUP_HELP = {
   TABS: ["The sheet's tab names, as JSON", '{"master": "Master Data", "sites": "Sites", "roster": "Roster"}'],
   COLUMNS: ["The column headers on each tab, as JSON (every field below)", '{"master": {"date": "Post Date", …}, "sites": {…}, "roster": {…}}'],
   PREVIOUS_REGION: ["Optional: the Google Sheet link of the region PAX came from. A PAX's first post there is their F3versary and Joined date. Needs TABS and COLUMNS \"previous\".", "https://docs.google.com/spreadsheets/d/…/edit"],
+  DOWNRANGE: ["Optional: turns on the Downrange page, as JSON: the sheet's web app link (scripts/downrange.gs), where PAX email the photo, and the AO name written", '{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@example.com", "ao": "Downrange"}'],
   CHALLENGE: ["Optional: the yearly challenge's name and goals, as JSON. Leave it out to hide the challenge.", '{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}']
 };
 function showSetup(){
@@ -31,7 +32,7 @@ function showSetup(){
   for (const el of wrap.children) if (!el.matches("nav.tabs, header, footer")) el.hidden = true;
   wrap.querySelectorAll("header .lede").forEach(el => el.hidden = true);
   const fields = Object.entries(FIELD_INFO).filter(([t]) => (t !== "tower" || CONFIG.challenge) && (t !== "previous" || CONFIG.previous))
-    .map(([t, v]) => `<li><code>${t}</code>: ${Object.keys(v.fields).filter(f => !(t === "sites" && f === "challenge" && !CONFIG.challenge) && !(!usesQsource(CONFIG) && isQsourceCol(t, f))).map(f => `<code>${f}</code>`).join(", ")}</li>`).join("");
+    .map(([t, v]) => `<li><code>${t}</code>: ${Object.keys(v.fields).filter(f => !(t === "sites" && f === "challenge" && !CONFIG.challenge) && !(t === "master" && /^dr/.test(f) && !CONFIG.downrange) && !(!usesQsource(CONFIG) && isQsourceCol(t, f))).map(f => `<code>${f}</code>`).join(", ")}</li>`).join("");
   const sec = document.createElement("section");
   sec.className = "panel setup"; sec.id = "setup";
   sec.innerHTML = `<h2>This site isn't set up yet</h2>
@@ -43,7 +44,7 @@ function showSetup(){
       <li><b>Actions › Deploy to GitHub Pages › Run workflow.</b> This page shows the stats once everything is set.</li>
     </ol>
     <details><summary>Fields for COLUMNS</summary><ul class="setup-fields">${fields}</ul></details>
-    <p class="sub">Required: SHEET, ORG, REGION, LOGO_URL, WEBSITE, APP_NAME, TABS and COLUMNS. CHALLENGE and PREVIOUS_REGION are optional; without CHALLENGE the challenge sections are hidden. The README's "Run it for your region" section has the details.</p>`;
+    <p class="sub">Required: SHEET, ORG, REGION, LOGO_URL, WEBSITE, APP_NAME, TABS and COLUMNS. CHALLENGE, PREVIOUS_REGION and DOWNRANGE are optional; without CHALLENGE the challenge sections are hidden. The README's "Run it for your region" section has the details.</p>`;
   const head = wrap.querySelector("header");
   head ? head.after(sec) : wrap.prepend(sec);
 }
@@ -129,6 +130,7 @@ function fitSplashLogo(img, stage){
       ["insights", "gloom-report.html", "Gloom Report", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
       ["vault", "pax-vault.html", "PAX Vault", '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5v1M12 14.5v1M8.5 12h1M14.5 12h1M3 9h-1M3 15h-1"/>'],
       ["challenge", "challenge.html", "Challenge", '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'],
+      ["downrange", "downrange.html", "Downrange", '<path d="M3 12h13"/><path d="M12 6l6 6-6 6"/><path d="M21 4v16"/>'],
       ["aoquery", "site-query.html", "Site Query", '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
       ["wrangler", "q-wrangler.html", "Q Wrangler", '<circle cx="9" cy="8" r="5"/><path d="M13.5 10.5 20 17M14 8h3l3 3M5 21c0-2.5 1.8-4 4-4s4 1.5 4 4"/>'],
       ["heatmap", "heatmap.html", "Heatmap", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
@@ -136,7 +138,7 @@ function fitSplashLogo(img, stage){
       ["versaries", "f3versaries.html", `${CONFIG.org || "F3"}versaries`, '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c2 1.3 3.5 1.3 5 0s3.5-1.3 5 0 3 1.3 4 0"/><path d="M12 12V8M12 5.5v.01"/>'],
       ["settings", "settings.html", "Settings", '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>']
     ];
-    nav.innerHTML = TABS.filter(([k]) => (k !== "qsource" || HAS_QSOURCE_PAGE) && (k !== "challenge" || HAS_CHALLENGE)).map(([k,href,label,icon]) => `<a href="${href}"${k===page ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>${label}</a>`).join("");
+    nav.innerHTML = TABS.filter(([k]) => (k !== "qsource" || HAS_QSOURCE_PAGE) && (k !== "challenge" || HAS_CHALLENGE) && (k !== "downrange" || HAS_DOWNRANGE)).map(([k,href,label,icon]) => `<a href="${href}"${k===page ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>${label}</a>`).join("");
     const curTab = nav.querySelector('[aria-current="page"]');   // on narrow screens the tabs scroll sideways: show the current one
     if (curTab && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = curTab.offsetLeft - (nav.clientWidth - curTab.offsetWidth) / 2;
   }
@@ -456,6 +458,15 @@ function kdBuckets(a, b){
   for (let t = a - ((D(a).getUTCDay() + 6) % 7); t <= b; t += 7){ const s = Math.max(t, a), e = Math.min(t + 6, b);
     out.push({a: s, b: e, label: sh(s), full: `Week of ${sh(s)} – ${sh(e)}, ${D(e).getUTCFullYear()}`}) }
   return {unit: "week", rows: out};
+}
+// Downrange entries (data.js fromRows .downrange) for one PAX, newest first: date, status, where and what
+function drWhat(r){ return [r.q ? "Q'd" : r.post ? "Posted" : "", r.qqsource ? "Q'd Q-Source" : r.qsource ? "Q-Source" : ""].filter(Boolean) }
+function drTable(list, empty){
+  const D = t => new Date(t * 864e5), f = r => { const t = Date.UTC(r.y, r.m - 1, r.d) / 864e5; return `${DOW[D(t).getUTCDay()]} ${MON[r.m - 1].slice(0,3)} ${r.d}, ${r.y}` };
+  const rows = list.slice().sort((a, b) => b.y - a.y || b.m - a.m || b.d - a.d);
+  if (!rows.length) return `<p class="empty">${empty || "No downrange entries yet."}</p>`;
+  return `<ul class="dr-l">${rows.map(r => `<li${r.verified ? ' class="ok"' : ""}><div class="dr-top"><b>${f(r)}</b>${r.verified ? `<span class="dr-ok">✓ Verified</span>` : `<span class="dr-wait">${r.sent ? "Just sent · pending" : "Pending"}</span>`}</div>
+    <div class="dr-loc">${escHTML(r.location || "–")}</div><div class="dr-what">${drWhat(r).map(w => `<span class="dr-tag">${w}</span>`).join("")}</div></li>`).join("")}</ul>`;
 }
 // "This month · Dec 1 – Dec 11, 2026", with both years when the range crosses one
 function kdRange(r){

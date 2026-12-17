@@ -42,13 +42,25 @@ const visible=list=>list.filter(n=>!isRetiredName(n)&&!isClosedName(n));
 function isOne(v){return String(v||"").trim()==="1"||String(v||"").trim()==="1.0"}
 // Find configured headers (case-insensitive); returns {field: index or -1}
 function headerIndex(row, cols){const hdr=row.map(h=>String(h).trim().toLowerCase()),out={};for(const [f,name] of Object.entries(cols)){const n=String(name||"").trim().toLowerCase();out[f]=n?hdr.indexOf(n):-1}return out}   // a blank name matches no column
-// Workout data -> one record per AO + date: {y,m,d,ao,q,qs[],pax[],n,fng[]}; the array also carries .qsource
+// Downrange rows (DOWNRANGE): the AO is DOWNRANGE's "ao" (e.g. "Downrange") or the DR Location is filled in.
+// They're kept apart from region workouts; verified ones (DR Verified = Yes / True) count toward the PAX's own totals.
+const DR_AO=(CONFIG.downrange&&CONFIG.downrange.ao)||"";
+const isVerified=v=>/^(yes|true|y)$/i.test(String(v||"").trim());
+// Workout data -> one record per AO + date: {y,m,d,ao,q,qs[],pax[],n,fng[]}; the array also carries .qsource and .downrange
 function fromRows(rows){
   const C=CONFIG.cols.master,I=headerIndex(rows[0],C);
   const missing=["date","ao","pax","post"].filter(f=>I[f]<0);
   if(missing.length)throw new Error(`${CONFIG.tabs.master}: column not found: ${missing.map(f=>C[f]).join(", ")}`);
-  const map=new Map(),qsource=[];
+  const map=new Map(),qsource=[],downrange=[];
   for(const r of rows.slice(1)){
+    const loc=I.drLocation>=0?(r[I.drLocation]||"").trim():"",aoName=(r[I.ao]||"").trim();
+    if(loc||(DR_AO&&aoName.toLowerCase()===DR_AO.toLowerCase())){ // a downrange entry: {y,m,d,pax,post,q,qsource,qqsource,location,verified}
+      const dt=parseDate(r[I.date]),pax=(r[I.pax]||"").trim(),qs=I.qsource>=0&&isOne(r[I.qsource]),qq=I.qqsource>=0&&isOne(r[I.qqsource]);
+      const q=I.q>=0&&isOne(r[I.q]),post=isOne(r[I.post])||q;
+      if(dt&&dt.y<2090&&pax&&!isRetiredName(pax)&&!isClosedName(pax)&&(post||qs||qq))
+        downrange.push({...dt,ao:aoName||DR_AO,pax,post,q,qsource:SHOW_QSOURCE&&(qs||qq),qqsource:SHOW_QSOURCE&&qq,location:loc,verified:I.drVerified>=0&&isVerified(r[I.drVerified])});
+      continue;
+    }
     const qs=I.qsource>=0&&isOne(r[I.qsource]),qq=I.qqsource>=0&&isOne(r[I.qqsource]);
     if(qs||qq){ // Q-Source rows are left out of workouts, but kept for the Q Source leaderboard
       const dt=parseDate(r[I.date]),pax=(r[I.pax]||"").trim();
@@ -68,14 +80,24 @@ function fromRows(rows){
   const hasFng=I.fng>=0;
   const out=[...map.values()].map(w=>{const qs=visible([...w.qs].sort());return{y:w.y,m:w.m,d:w.d,ao:w.ao,q:qs.join(", "),qs,pax:visible([...w.set].sort()),n:w.set.size,fng:hasFng?visible([...w.fng]):null}});
   out.qsource=SHOW_QSOURCE&&(I.qsource>=0||I.qqsource>=0)?qsource:null; // Q-Source posts/Qs: [{y,m,d,ao,pax,post,q}]; none for FiA
-  if(out.length)cachePut("workouts",{w:out.map(w=>[w.y,w.m,w.d,w.ao,w.qs,w.pax,w.n,w.fng]),qs:out.qsource});
+  out.downrange=downrange;
+  if(out.length)cachePut("workouts",{w:out.map(w=>[w.y,w.m,w.d,w.ao,w.qs,w.pax,w.n,w.fng]),qs:out.qsource,dr:downrange});
   return out;
 }
 // The workouts (and Q-Source rows) last saved in this browser, or [] if there's no saved copy
 function fromCache(){
   const c=!SETUP_NEEDED&&cacheGet("workouts");if(!c)return [];
   const out=c.data.w.map(([y,m,d,ao,qs,pax,n,fng])=>({y,m,d,ao,q:qs.join(", "),qs,pax,n,fng}));
-  out.qsource=c.data.qs;return out;
+  out.qsource=c.data.qs;out.downrange=c.data.dr||[];return out;
+}
+// Verified downrange entries as credit for the PAX's own totals: workouts (one per PAX and date, flagged dr)
+// and Q-Source rows. Region numbers (workouts, AOs, heatmap) leave them out.
+function drCredit(list){
+  const w=[],qs=[];
+  for(const r of list||[]){if(!r.verified)continue;
+    if(r.post)w.push({y:r.y,m:r.m,d:r.d,ao:r.ao,q:r.q?r.pax:"",qs:r.q?[r.pax]:[],pax:[r.pax],n:1,fng:null,dr:true,location:r.location});
+    if(r.qsource)qs.push({y:r.y,m:r.m,d:r.d,ao:r.ao,pax:r.pax,post:true,q:r.qqsource,dr:true})}
+  return {w,qs};
 }
 
 

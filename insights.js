@@ -13,7 +13,7 @@ const MS_EVERY = 100, MS_NEAR = 15, MS_ACTIVE_DAYS = 30;   // post milestones ev
 
 let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), FIRST = new Map();
 let FIRSTQ = new Map(), LASTVIEW = null;   // first Q on record per PAX (VQs); what the cards last showed (detail view)
-let QSOURCE = null, TOWER = towerFromCache(), twAll = false;
+let DRC = {w: [], qs: []}, QSOURCE = null, TOWER = towerFromCache(), twAll = false;
 let CUR = null;   // current date range {k,label,a,b,pa,pb,prior}; a/b are day numbers
 const aoSort = {key:"avg",dir:-1};
 
@@ -27,6 +27,7 @@ const isEvent = isEventAO;   // shared rule in data.js
 
 // ---- Preparing data --------------------------------------------------------
 function prep(){
+  DRC = drCredit(WORKOUTS.downrange);   // verified downrange entries: only the Tower Challenge standings count them
   QSOURCE = WORKOUTS.qsource || null;   // Q-Source rows (Tower Challenge); kept apart from workouts
   WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);   // Sites "Q Source Only" AOs aren't workouts
   WORKOUTS.forEach(w => { w.t = Date.UTC(w.y, w.m-1, w.d)/DAY; w.dow = dOf(w.t).getUTCDay() });
@@ -298,9 +299,10 @@ const TW_ROWS = 15;
 function towerBoard(){
   $("towerPanel").hidden = !HAS_CHALLENGE; if (!HAS_CHALLENGE) return;   // no CHALLENGE variable: no challenge section
   const G = CONFIG.tower, byPax = new Map();
-  WORKOUTS.forEach(w => { if (w.y === G.year) w.pax.forEach(p => { if (!byPax.has(p)) byPax.set(p, []); byPax.get(p).push(w) }) });
+  WORKOUTS.concat(DRC.w).forEach(w => { if (w.y === G.year) w.pax.forEach(p => { if (!byPax.has(p)) byPax.set(p, []); byPax.get(p).push(w) }) });
+  const qsrc = QSOURCE && QSOURCE.concat(DRC.qs);
   const rows = [...byPax].filter(([p]) => !isDownrangeName(p) && !/\(\s*2\.0\s*\)/.test(p))
-    .map(([p, ws]) => ({name:p, ...towerProgress(p, ws, QSOURCE, SITES, TOWER)}))
+    .map(([p, ws]) => ({name:p, ...towerProgress(p, ws, qsrc, SITES, TOWER)}))
     .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
   const done = rows.filter(r => r.pct >= 100).length, missing = [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
   $("twTitle").textContent = `${challengeName()} ${G.year}`;
