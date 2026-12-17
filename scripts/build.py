@@ -19,6 +19,9 @@ There are no defaults: everything comes from these variables.
   CHALLENGE  JSON: the yearly challenge's name and every goal, e.g. {"name": "Tower Challenge", "year": 2026,
              "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}.
              Without it, the challenge sections are hidden.
+  PREVIOUS_REGION  Google Sheet link or ID of the region PAX came from (shared as "Anyone with the link").
+             A PAX's first post there is their F3versary and their Joined date. Needs TABS "previous" and
+             COLUMNS "previous" (date, pax).
 
 A missing or wrong variable never stops the build: the site is published anyway and every
 page explains what to fix (config.js decides what's required, the same check the pages run).
@@ -72,7 +75,7 @@ def run_config_js(cfg):
 
 def config():
     schema = run_config_js({})
-    cfg = {"org": "", "region": env("REGION"), "website": env("WEBSITE"), "logo": "", "sheet": env("SHEET"), "app": env("APP_NAME"),
+    cfg = {"org": "", "region": env("REGION"), "website": env("WEBSITE"), "logo": "", "sheet": env("SHEET"), "app": env("APP_NAME"), "previous": env("PREVIOUS_REGION"),
            "tabs": {}, "cols": {}}
     if env("ORG"):
         cfg["org"] = {"f3": "F3", "fia": "FiA"}.get(env("ORG").lower(), env("ORG"))

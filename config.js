@@ -9,15 +9,17 @@ const FIELD_INFO = {
     ao: "AO name (matches workout data)", day: "Day of the week", city: "City", qsource: "AO also hosts Q-Source",
     qsourceOnly: "AO is Q-Source only (left out)", retired: "AO is retired", challenge: "AO is a Tower Challenge site (Y)" } },
   roster: { label: "Roster", fields: {
-    name: "PAX name (matches workout data)", joined: "Date joined", region: "Home region" } },
+    name: "PAX name (matches workout data)", joined: "Date joined", region: "Home region", named: "Date named: their F3versary (optional)" } },
   tower: { label: "Tower Challenge", fields: {
-    name: "PAX name (matches workout data)", events: "Number of qualifying 1st F events" } }
+    name: "PAX name (matches workout data)", events: "Number of qualifying 1st F events" } },
+  previous: { label: "Previous region", fields: {
+    date: "Date of the workout", pax: "PAX name (matches workout data)" } }
 };
 
 // ---- Site settings: no defaults. Everything comes from the repository variables
 // (scripts/build.py writes them into site-config.js when the site is published).
 // If a required one is missing or wrong, every page explains what to set instead of loading data.
-const TAB_KEYS = Object.keys(FIELD_INFO);                                     // master, sites, roster, tower
+const TAB_KEYS = Object.keys(FIELD_INFO);                                     // master, sites, roster, tower, previous
 const CHALLENGE_KEYS = ["name", "year", "posts", "siteVisits", "qs", "qsourceQs", "qsource", "events"];
 // Q-Source fields: FiA regions don't use Q-Source, so these are optional there and never shown
 const QSOURCE_COLS = {master: ["qsource", "qqsource"], sites: ["qsource", "qsourceOnly"]}, QSOURCE_GOALS = ["qsource", "qsourceQs"];
@@ -27,7 +29,7 @@ const str = v => typeof v === "string" ? v.trim() : "";
 // The settings in a fixed shape (empty where not set), so the pages never trip over a missing field
 function normalizeConfig(raw){
   raw = raw && typeof raw === "object" ? raw : {};
-  const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), logoSource: str(raw.logoSource), sheet: str(raw.sheet), app: str(raw.app),
+  const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), logoSource: str(raw.logoSource), sheet: str(raw.sheet), app: str(raw.app), previous: str(raw.previous),
     tabs: {}, cols: {}, challenge: !!(raw.tower && typeof raw.tower === "object"), tower: {}, problems: Array.isArray(raw.problems) ? raw.problems : []};
   for (const t of TAB_KEYS){
     cfg.tabs[t] = str((raw.tabs || {})[t]); cfg.cols[t] = {};
@@ -51,12 +53,13 @@ function configProblems(cfg){
   need("LOGO_URL", cfg.logo, "missing");
   need("WEBSITE", cfg.website, "missing");
   need("APP_NAME", cfg.app, "missing");
-  const tabs = ["master", "sites", "roster"].concat(cfg.challenge ? ["tower"] : []);
+  need("PREVIOUS_REGION", !cfg.previous || sheetIdOf(cfg.previous), "isn't a Google Sheet link or ID");
+  const tabs = ["master", "sites", "roster"].concat(cfg.challenge ? ["tower"] : [], cfg.previous ? ["previous"] : []);
   const noTabs = tabs.filter(t => !cfg.tabs[t]);
   need("TABS", noTabs.length < tabs.length || !tabs.length, "missing");
   need("TABS", !noTabs.length, `needs ${noTabs.map(t => `"${t}"`).join(", ")}`);
   const noCols = [];
-  const optional = (t, f) => (t === "sites" && f === "challenge" && !cfg.challenge) || (!usesQsource(cfg) && isQsourceCol(t, f));
+  const optional = (t, f) => (t === "sites" && f === "challenge" && !cfg.challenge) || (t === "roster" && f === "named") || (!usesQsource(cfg) && isQsourceCol(t, f));
   for (const t of tabs) for (const f of Object.keys(cfg.cols[t])) if (!cfg.cols[t][f] && !optional(t, f)) noCols.push(`${t}.${f}`);
   const allCols = tabs.reduce((n, t) => n + Object.keys(cfg.cols[t]).filter(f => !optional(t, f)).length, 0);
   need("COLUMNS", noCols.length < allCols, "missing");
@@ -83,4 +86,7 @@ if (!HAS_QSOURCE_PAGE && typeof document !== "undefined" && document.body && doc
 // headers=1: row 1 is always the header. Without it, Google guesses, and drops header text in columns
 // it decides hold dates or numbers (a "Date Joined" header over a column of dates came back blank).
 const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
+// The previous region's sheet (PREVIOUS_REGION): its workout data, for when a PAX first posted anywhere
+const HAS_PREVIOUS = !!CONFIG.previous && !SETUP_NEEDED;
+const PREVIOUS_CSV_URL = HAS_PREVIOUS ? csvUrl({sheet: CONFIG.previous}, CONFIG.tabs.previous) : "";
 const BRAND = `${CONFIG.org} ${CONFIG.region}`.trim();

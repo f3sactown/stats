@@ -93,7 +93,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 `pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one in the leaderboards, here or on the Gloom Report) and pick All time, a year or a month:
 
-- Profile: home AO · region · join date (Roster) · FNG AO and date (FNG column) · first post.
+- Profile: home AO · region · Joined (their F3versary date, see F3versaries; else the Roster's Date Joined) · FNG AO and date (FNG column) · first post.
 - Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), longest and current streak in days (consecutive region workout days with a post) or weeks, switched with a Days / Weeks toggle shared with the Gloom Report, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
 - Attendance calendar (one square per day; darker with a number when they posted at 2+ workouts that day, Q days ringed in gold, a green dot on Q-Source days), posts per month, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
@@ -155,11 +155,11 @@ Q-Source data needs the live sheet (the built-in copy has no Q-Source columns).
 
 ## F3versaries
 
-`f3versaries.html` (the **F3versaries** tab; **FiAversaries** when `ORG` is FiA) lists each PAX's yearly anniversary of their first post, for PAX who were marked FNG on that first post in the workout data. PAX whose first post has no FNG mark (they were posting before the data starts) aren't listed. A first post on February 29 is celebrated on February 28 in other years.
+`f3versaries.html` (the **F3versaries** tab; **FiAversaries** when `ORG` is FiA) lists each PAX's yearly anniversary of their first workout. Their start date is the earliest of: their first post in the previous region's sheet (`PREVIOUS_REGION`, when set), their Date Named on the Roster, and their first post here if they were marked FNG on it. PAX with none of these (posting before the data starts, no Date Named) aren't listed. The same date is their **Joined** date in the PAX Vault. A first post on February 29 is celebrated on February 28 in other years.
 
 - Date picker in look-ahead mode: **Next 30 days**, **This month** (the whole month), Next month, Last month, This year (the whole year), Last year, All time, Q1–Q4; ▶ steps up to a year ahead.
 - A banner for anyone celebrating today, whatever the range.
-- A table by date: the PAX (tap for their PAX Vault), which anniversary (1st, 2nd…), where and when they posted as an FNG, their posts and their last post. Today's rows are highlighted.
+- A table by date: the PAX (tap for their PAX Vault), which anniversary (1st, 2nd…), when they started and where that date comes from (FNG at an AO, Date Named, or the previous region), their posts and their last post. Today's rows are highlighted.
 - **Copy list** copies `@Name: 1st (Dec 12)` lines, ready to paste into a group chat.
 
 ## Settings page
@@ -180,7 +180,8 @@ Only these sheet columns are used; everything else in the sheet is ignored:
 | Master Data | Post Date, AO Name, PAX Name, FNG, Post, Q, QSource, Q QSource |
 | Sites | AO Name, Day, City, Q Source, Q Source Only, Retired, Challenge |
 | Tower Data | PAX Name, 1st F Events, and one column per qualifying 1st F event (Y = attended) |
-| Roster | F3 Name, Date Joined, Region |
+| Roster | F3 Name, Date Joined, Region, Date Named (optional) |
+| Previous region's sheet (`PREVIOUS_REGION`, optional) | Master Data: Post Date, PAX Name |
 
 Counting rules:
 
@@ -219,9 +220,10 @@ No code changes needed. Everything region-specific comes from **repository varia
    | `LOGO_URL` | Logo image: a full `https://` link, or an image file in the repo (e.g. `logos/my-logo.png`). The build makes the page logo, favicon and home-screen app icons from it. | `https://…/logo.png` |
    | `WEBSITE` | Where the logo links to | `https://example.com/` |
    | `APP_NAME` | Name under the home-screen icon | `Stats` |
-   | `TABS` | Every tab name, as JSON: `master`, `sites`, `roster` (and `tower` with `CHALLENGE`) | `{"master": "Master Data", "sites": "Sites", "roster": "Roster", "tower": "Tower Data"}` |
-   | `COLUMNS` | Every column header, as JSON by tab then field. Fields: `master` date, ao, pax, fng, post, q, qsource, qqsource; `sites` ao, day, city, qsource, qsourceOnly, retired (and challenge with `CHALLENGE`); `roster` name, joined, region; `tower` name, events (with `CHALLENGE`) | `{"master": {"date": "Post Date", "ao": "AO Name", …}, "sites": {…}, "roster": {…}}` |
+   | `TABS` | Every tab name, as JSON: `master`, `sites`, `roster` (and `tower` with `CHALLENGE`, `previous` with `PREVIOUS_REGION`) | `{"master": "Master Data", "sites": "Sites", "roster": "Roster", "tower": "Tower Data"}` |
+   | `COLUMNS` | Every column header, as JSON by tab then field. Fields: `master` date, ao, pax, fng, post, q, qsource, qqsource; `sites` ao, day, city, qsource, qsourceOnly, retired (and challenge with `CHALLENGE`); `roster` name, joined, region, named (optional: Date Named); `tower` name, events (with `CHALLENGE`); `previous` date, pax (with `PREVIOUS_REGION`) | `{"master": {"date": "Post Date", "ao": "AO Name", …}, "sites": {…}, "roster": {…}}` |
    | `CHALLENGE` | Optional. The yearly challenge's `name` and every goal: `year`, `posts`, `siteVisits`, `qs`, `qsourceQs`, `qsource`, `events`. Leave it out and the challenge sections (Gloom Report standings, PAX Vault progress card and table) are hidden, and the Tower Data tab isn't read. | `{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}` |
+   | `PREVIOUS_REGION` | Optional. The Google Sheet link (or ID) of the region PAX came from, shared as Anyone with the link. A PAX's first post there becomes their F3versary and PAX Vault Joined date (if earlier than their Date Named or FNG post here). Needs `TABS` `previous` (its workout tab) and `COLUMNS` `previous` (`date`, `pax`). | `https://docs.google.com/spreadsheets/d/…/edit` |
 
    `TABS` and `COLUMNS` can only name the fields the site already reads. A missing or wrong variable doesn't stop the build: the site is published with the explanation page, and the build log lists the same problems as warnings.
 4. **Settings → Pages → Source: GitHub Actions.** Add a custom domain there too if you have one; the `CNAME` file isn't used with the workflow.

@@ -42,7 +42,7 @@ function regionSettings(){
   const c = CONFIG, e = escHTML, none = `<span class="muted">not set</span>`;
   const link = u => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(u)}</a>` : none;
   const map = obj => `<div class="map">${Object.entries(obj).map(([k,v]) => `<span>${e(k)}</span><span>${v ? e(v) : none}</span>`).join("")}</div>`;
-  const tabs = ["master", "sites", "roster"].concat(c.challenge ? ["tower"] : []);
+  const tabs = ["master", "sites", "roster"].concat(c.challenge ? ["tower"] : [], c.previous ? ["previous"] : []);
   const cols = tabs.map(t => {
     const fields = {...c.cols[t]}; if (t === "sites" && !c.challenge) delete fields.challenge;
     if (!SHOW_QSOURCE) for (const f of QSOURCE_COLS[t] || []) delete fields[f];   // FiA: no Q-Source
@@ -60,7 +60,8 @@ function regionSettings(){
     ["SHEET", link(c.sheet)],
     ["TABS", map(Object.fromEntries(tabs.map(t => [t, c.tabs[t]])))],
     ["COLUMNS", `<div class="grp">${cols}</div>`],
-    ["CHALLENGE", ch]
+    ["CHALLENGE", ch],
+    ["PREVIOUS_REGION", c.previous ? link(c.previous) : `<span class="muted">Not set, so ${e(c.org || "F3")}versaries use the Roster's Date Named and FNG posts here.</span>`]
   ];
   $("ro").innerHTML = rows.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
   $("brandPrev").textContent = BRAND || "Not set up yet";
