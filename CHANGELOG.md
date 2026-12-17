@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.58.0 (build 99) - 2026-12-17
+
+- New optional repository variable **PREVIOUS_REGION**: the Google Sheet link of the region PAX came from, with `TABS` `previous` (its workout tab) and `COLUMNS` `previous` (`date`, `pax`). A PAX's first post there counts as when they started.
+- New optional Roster column **Date Named** (`COLUMNS` `roster.named`).
+- F3versaries / FiAversaries: each PAX's anniversary is now the earliest of their first post in the previous region, their Date Named, and their first post here as an FNG. PAX with a Date Named or a previous-region post are listed even if they weren't marked FNG here. The table's "Started" column says where the date comes from.
+- PAX Vault: **Joined** is now that same date (hover for where it comes from), falling back to the Roster's Date Joined. First post is unchanged (the first post in this region).
+- Settings and the setup page list PREVIOUS_REGION.
+
 ## v1.57.1 (build 98) - 2026-12-17
 
 - Gloom Report › Tower Challenge: tapping anywhere on a PAX's row (their chips, bar or %), not just the name, opens the Challenge page with that PAX picked.

@@ -6,12 +6,13 @@ Use only these columns from the F3 SacTown Data Google Sheet. Ignore every other
 
 | Tab | Columns |
 | --- | --- |
-| Roster | F3 Name, Date Joined, Region |
+| Roster | F3 Name, Date Joined, Region, Date Named |
 | Master Data | Post Date, AO Name, PAX Name, FNG, Post, Q, QSource (header "QSource"), Q QSource |
 | Sites | AO Name, Day, City, Q Source, Q Source Only, Retired, Challenge |
 | Tower Data | PAX Name, 1st F Events, and the 1st F event columns (e.g. Gloom Beach Classic, Tahoe Triple Crown, Half Marathon), Y = attended |
+| Previous region's sheet (`PREVIOUS_REGION` variable), its workout tab | Post Date, PAX Name |
 
-Don't read, store in a snapshot, or display anything else from the sheet. There are no defaults in the code: the tab and column names come from the `TABS` / `COLUMNS` repository variables (`scripts/build.py`), which only let people name the header each of these fields maps to, not add new fields. Tower Data and Sites › Challenge were added for the Tower Challenge (PAX Vault).
+Don't read, store in a snapshot, or display anything else from the sheet. There are no defaults in the code: the tab and column names come from the `TABS` / `COLUMNS` repository variables (`scripts/build.py`), which only let people name the header each of these fields maps to, not add new fields. Tower Data and Sites › Challenge were added for the Tower Challenge (PAX Vault). Roster › Date Named and the previous region's sheet were added for F3versaries and the PAX Vault's Joined date.
 
 ## Workflow
 

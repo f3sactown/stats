@@ -94,21 +94,49 @@ function sitesFromRows(rows){
 }
 function sitesFromCache(){const c=cacheGet("sites");return new Map(c?c.data:[])}
 
-// ---- Roster tab: name, date joined, home region -----------------------------
+// ---- Roster tab: name, date joined, home region, date named (optional) ---------
 const ROSTER_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.roster);
+const dayOf=v=>{const d=parseDate(v);return d?Date.UTC(d.y,d.m-1,d.d)/864e5:null};
+const minT=(a,b)=>a==null?b:b==null?a:Math.min(a,b);
+// -> Map name -> {joined, named, region}; joined or named is null when that cell is blank
 function rosterFromRows(rows){
   const C=CONFIG.cols.roster,I=headerIndex(rows[0],C);
   const missing=["name","joined"].filter(f=>I[f]<0);
   if(missing.length)throw new Error(`${CONFIG.tabs.roster}: column not found: ${missing.map(f=>C[f]).join(", ")}`);
   const map=new Map();
   for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name)||isClosedName(name))continue;
-    const d=parseDate(r[I.joined]);if(!d)continue;const t=Date.UTC(d.y,d.m-1,d.d)/864e5;
-    const prev=map.get(name);if(prev&&prev.joined<=t)continue; // duplicates: keep the earliest join
-    map.set(name,{joined:t,region:(I.region>=0&&(r[I.region]||"").trim())||"Unknown"})}
+    const joined=dayOf(r[I.joined]),named=I.named>=0?dayOf(r[I.named]):null;if(joined==null&&named==null)continue;
+    const region=(I.region>=0&&(r[I.region]||"").trim())||"Unknown",prev=map.get(name);
+    if(!prev){map.set(name,{joined,named,region});continue}
+    if(joined!=null&&(prev.joined==null||joined<prev.joined))prev.region=region; // duplicates: the earliest join's region,
+    prev.joined=minT(prev.joined,joined);prev.named=minT(prev.named,named)}           // and the earliest dates
   if(map.size)cachePut("roster",[...map]);
   return map;
 }
 function rosterFromCache(){const c=cacheGet("roster");return c?new Map(c.data):null
+}
+// ---- Previous region (PREVIOUS_REGION): each PAX's first post there ------------
+// -> Map name -> day number of their earliest workout in the previous region's data
+function previousFromRows(rows){
+  const C=CONFIG.cols.previous,I=headerIndex(rows[0],C);
+  const missing=["date","pax"].filter(f=>I[f]<0);
+  if(missing.length)throw new Error(`${CONFIG.tabs.previous}: column not found: ${missing.map(f=>C[f]).join(", ")}`);
+  const map=new Map();
+  for(const r of rows.slice(1)){const name=(r[I.pax]||"").trim(),t=dayOf(r[I.date]);if(!name||t==null||isRetiredName(name)||isClosedName(name))continue;
+    if(!map.has(name)||t<map.get(name))map.set(name,t)}
+  if(map.size)cachePut("previous",[...map]);
+  return map;
+}
+function previousFromCache(){if(!HAS_PREVIOUS)return null;const c=cacheGet("previous");return c?new Map(c.data):null}
+// Read the previous region's sheet (resolves to null without PREVIOUS_REGION or when it can't be read)
+function fetchPrevious(){return HAS_PREVIOUS?fetchCSV(PREVIOUS_CSV_URL).then(previousFromRows).then(m=>m.size?m:previousFromCache(),()=>previousFromCache()):Promise.resolve(null)}
+// A PAX's F3versary (and Joined date): the earliest of their first post in the previous region,
+// their Date Named on the Roster, and their first post here when they were an FNG on it.
+// first = {t, fng} for their first post here (or null). -> {t, src: "previous"|"named"|"fng"} or null
+function versaryStart(p,first,roster,prev){
+  const c=[[prev&&prev.get(p),"previous"],[roster&&(roster.get(p)||{}).named,"named"],[first&&first.fng?first.t:null,"fng"]].filter(([t])=>t!=null);
+  if(!c.length)return null;
+  c.sort((a,b)=>a[0]-b[0]);return {t:c[0][0],src:c[0][1]};
 }
 // ---- Tower Data tab: qualifying 1st F events per PAX (Tower Challenge) -------
 const TOWER_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.tower);   // only read when the CHALLENGE variable is set
@@ -132,8 +160,8 @@ function towerFromCache(){const c=cacheGet("tower");return c?{events:c.data.even
 // Each page shows the saved copy straight away, then swaps in the live sheet and
 // saves it again. Only the parsed fields the site uses are stored (never the raw
 // sheet), keyed by sheet and tab so another sheet's data is never shown.
-const CACHE_TABS={workouts:"master",sites:"sites",roster:"roster",tower:"tower"};
-const cacheKey=part=>`stats-cache:${sheetIdOf(CONFIG.sheet)}:${CONFIG.tabs[CACHE_TABS[part]]}:${part}`;
+const CACHE_TABS={workouts:"master",sites:"sites",roster:"roster",tower:"tower",previous:"previous"};
+const cacheKey=part=>`stats-cache:${sheetIdOf(part==="previous"?CONFIG.previous:CONFIG.sheet)}:${CONFIG.tabs[CACHE_TABS[part]]}:${part}`;
 function cachePut(part,data){try{localStorage.setItem(cacheKey(part),JSON.stringify({saved:Date.now(),data}))}catch(e){}}
 function cacheGet(part){try{const v=JSON.parse(localStorage.getItem(cacheKey(part))||"null");return v&&v.data!=null?v:null}catch(e){return null}}
 // When the saved workouts were last fetched live, e.g. "Nov 30, 9:14 AM"

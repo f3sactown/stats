@@ -13,7 +13,7 @@ const POST_MILESTONES = [1,25,50,100,150,200,250,300,400,500,750,1000,1500,2000]
 const Q_MILESTONES = [1,10,25,50,100,200];
 const LOG_ROWS = 25;
 
-let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), QSOURCE = null, TOWER = towerFromCache();
+let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), QSOURCE = null, TOWER = towerFromCache(), PREV = previousFromCache();
 let PAX = new Map();          // name -> [workouts], all time, oldest first
 let CUR = null, WHO = null, logAll = false;   // CUR = date range from the shared picker
 
@@ -192,7 +192,11 @@ function profile(p){
   const meta = [];
   if (home) meta.push(`Home AO <b>${esc(home[0])}</b>`);
   if (roster && roster.region) meta.push(`Region <b>${esc(roster.region)}</b>`);
-  if (roster) meta.push(`Joined <b>${long(roster.joined)}</b>`);
+  // Joined: their F3versary (first post in the previous region, Date Named, or FNG post here); else the Roster's Date Joined
+  const start = versaryStart(p, all.length ? {t: all[0].t, fng: !!(all[0].fng && all[0].fng.includes(p))} : null, ROSTER, PREV);
+  const SRC = {previous: "first post in the previous region", named: `${CONFIG.cols.roster.named || "Date Named"} on the Roster`, fng: "first post here, as an FNG"};
+  if (start) meta.push(`<span data-tip="Joined ${esc(CONFIG.org || "F3")}: ${long(start.t)}\nFrom their ${SRC[start.src]}">Joined <b>${long(start.t)}</b></span>`);
+  else if (roster && roster.joined != null) meta.push(`Joined <b>${long(roster.joined)}</b>`);
   if (fngW) meta.push(`FNG at <b>${esc(fngW.ao)}</b>, ${long(fngW.t)}`);
   if (all.length) meta.push(`First post <b>${long(all[0].t)}</b> at ${esc(all[0].ao)}`);
   $("paxMeta").innerHTML = meta.map(m => `<span>${m}</span>`).join("");
@@ -661,7 +665,8 @@ function start(){
 }
 WORKOUTS = fromCache(); prep(); if (WORKOUTS.length) loadState(); start();
 if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject()]).then(([m, s, ro, tw]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject(), fetchPrevious()]).then(([m, s, ro, tw, pv]) => {
+  if (pv.status === "fulfilled" && pv.value) PREV = pv.value;
   if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}

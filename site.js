@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.57.1";
-const APP_BUILD = 98;
+const APP_VERSION = "1.58.0";
+const APP_BUILD = 99;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -23,13 +23,14 @@ const SETUP_HELP = {
   APP_NAME: ["The name under the home-screen icon", "Stats"],
   TABS: ["The sheet's tab names, as JSON", '{"master": "Master Data", "sites": "Sites", "roster": "Roster"}'],
   COLUMNS: ["The column headers on each tab, as JSON (every field below)", '{"master": {"date": "Post Date", …}, "sites": {…}, "roster": {…}}'],
+  PREVIOUS_REGION: ["Optional: the Google Sheet link of the region PAX came from. A PAX's first post there is their F3versary and Joined date. Needs TABS and COLUMNS \"previous\".", "https://docs.google.com/spreadsheets/d/…/edit"],
   CHALLENGE: ["Optional: the yearly challenge's name and goals, as JSON. Leave it out to hide the challenge.", '{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}']
 };
 function showSetup(){
   const wrap = document.querySelector(".wrap"); if (!wrap || document.getElementById("setup")) return;
   for (const el of wrap.children) if (!el.matches("nav.tabs, header, footer")) el.hidden = true;
   wrap.querySelectorAll("header .lede").forEach(el => el.hidden = true);
-  const fields = Object.entries(FIELD_INFO).filter(([t]) => t !== "tower" || CONFIG.challenge)
+  const fields = Object.entries(FIELD_INFO).filter(([t]) => (t !== "tower" || CONFIG.challenge) && (t !== "previous" || CONFIG.previous))
     .map(([t, v]) => `<li><code>${t}</code>: ${Object.keys(v.fields).filter(f => !(t === "sites" && f === "challenge" && !CONFIG.challenge) && !(!usesQsource(CONFIG) && isQsourceCol(t, f))).map(f => `<code>${f}</code>`).join(", ")}</li>`).join("");
   const sec = document.createElement("section");
   sec.className = "panel setup"; sec.id = "setup";
@@ -42,7 +43,7 @@ function showSetup(){
       <li><b>Actions › Deploy to GitHub Pages › Run workflow.</b> This page shows the stats once everything is set.</li>
     </ol>
     <details><summary>Fields for COLUMNS</summary><ul class="setup-fields">${fields}</ul></details>
-    <p class="sub">Required: SHEET, ORG, REGION, LOGO_URL, WEBSITE, APP_NAME, TABS and COLUMNS. CHALLENGE is optional; without it the challenge sections are hidden. The README's "Run it for your region" section has the details.</p>`;
+    <p class="sub">Required: SHEET, ORG, REGION, LOGO_URL, WEBSITE, APP_NAME, TABS and COLUMNS. CHALLENGE and PREVIOUS_REGION are optional; without CHALLENGE the challenge sections are hidden. The README's "Run it for your region" section has the details.</p>`;
   const head = wrap.querySelector("header");
   head ? head.after(sec) : wrap.prepend(sec);
 }
