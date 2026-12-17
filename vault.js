@@ -189,17 +189,19 @@ function profile(p){
 
   // header
   $("paxName").textContent = p;
-  const meta = [];
-  if (home) meta.push(`Home AO <b>${esc(home[0])}</b>`);
-  if (roster && roster.region) meta.push(`Region <b>${esc(roster.region)}</b>`);
+  const meta = [], fact = (k, v, sub, tip) => meta.push(`<div class="fact"${tip ? ` data-tip="${esc(tip)}"` : ""}><span class="k">${k}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ""}</div>`);
+  const ago = t => { const y = Math.floor((lastT() - t) / 365.25); return y >= 1 ? `${y} year${y === 1 ? "" : "s"} ago` : `${fmt(Math.max(0, Math.round(lastT() - t)))} days ago` };
+  if (home) fact("Home AO", esc(home[0]), `${fmt(home[1])} of ${fmt(list.length)} posts`);
+  if (roster && roster.region) fact("Region", esc(roster.region));
   // Joined: their F3versary (first post in the previous region, Date Named, or FNG post here); else the Roster's Date Joined
   const start = versaryStart(p, all.length ? {t: all[0].t, fng: !!(all[0].fng && all[0].fng.includes(p))} : null, ROSTER, PREV);
   const SRC = {previous: "first post in the previous region", named: `${CONFIG.cols.roster.named || "Date Named"} on the Roster`, fng: "first post here, as an FNG"};
-  if (start) meta.push(`<span data-tip="Joined ${esc(CONFIG.org || "F3")}: ${long(start.t)}\nFrom their ${SRC[start.src]}">Joined <b>${long(start.t)}</b></span>`);
-  else if (roster && roster.joined != null) meta.push(`Joined <b>${long(roster.joined)}</b>`);
-  if (fngW) meta.push(`FNG at <b>${esc(fngW.ao)}</b>, ${long(fngW.t)}`);
-  if (all.length) meta.push(`First post <b>${long(all[0].t)}</b> at ${esc(all[0].ao)}`);
-  $("paxMeta").innerHTML = meta.map(m => `<span>${m}</span>`).join("");
+  const SRC_SHORT = {previous: "previous region", named: "Date Named", fng: "FNG here"};
+  if (start) fact(`Joined ${esc(CONFIG.org || "F3")}`, long(start.t), `${ago(start.t)} · ${SRC_SHORT[start.src]}`, `Joined ${CONFIG.org || "F3"}: ${long(start.t)}\nFrom their ${SRC[start.src]}`);
+  else if (roster && roster.joined != null) fact("Joined", long(roster.joined), ago(roster.joined));
+  if (fngW) fact("FNG at", esc(fngW.ao), long(fngW.t));
+  if (all.length) fact(`First post in ${esc(CONFIG.region || "region")}`, long(all[0].t), esc(all[0].ao));
+  $("paxMeta").innerHTML = meta.join("");
 
   // rank among all PAX in scope
   const counts = new Map(); WORKOUTS.filter(inScope).forEach(w => w.pax.forEach(x => counts.set(x, (counts.get(x)||0) + 1)));

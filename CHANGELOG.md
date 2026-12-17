@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.58.1 (build 100) - 2026-12-17
+
+- PAX Vault: the name card's details are now labelled tiles (Home AO with their posts there, Region, Joined F3 with how long ago and where the date comes from, FNG at, First post in the region with the AO) instead of one wrapping line, and the Streaks in Days / Weeks switch sits below a divider.
+
 ## v1.58.0 (build 99) - 2026-12-17
 
 - New optional repository variable **PREVIOUS_REGION**: the Google Sheet link of the region PAX came from, with `TABS` `previous` (its workout tab) and `COLUMNS` `previous` (`date`, `pax`). A PAX's first post there counts as when they started.
