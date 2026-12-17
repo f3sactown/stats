@@ -202,6 +202,8 @@ Only these sheet columns are used; everything else in the sheet is ignored:
 
 Counting rules:
 
+- A PAX who joined F3 before their FNG post here (Date Named or a previous-region post is earlier) isn't counted as an FNG here: that PAX's FNG mark is ignored everywhere (Vault, Gloom Report and Site Query FNGs).
+
 - "Site Closed (Archived)" in the PAX column marks a closed workout: it is never counted as a PAX, a workout or a Q-Source attendee.
 - Retired PAX (names marked "(Retired)") are hidden everywhere: they never appear in a list, table, search or export and aren't counted per person (unique PAX, leaderboards, Qs…). Each workout's headcount still includes them.
 
