@@ -93,7 +93,7 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 
 `pax-vault.html` (the **PAX Vault** tab) is each PAX's full record. Find a PAX by name (or tap one in the leaderboards, here or on the Gloom Report) and pick All time, a year or a month:
 
-- Profile: home AO · region · Joined (their F3versary date, see F3versaries; else the Roster's Date Joined) · FNG AO and date (FNG column) · first post.
+- Profile tiles: home AO · region · Joined (their F3versary date, see F3versaries; else the Roster's Date Joined) · FNG AO and date (FNG column) · first post.
 - Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), longest and current streak in days (consecutive region workout days with a post) or weeks, switched with a Days / Weeks toggle shared with the Gloom Report, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
 - Attendance calendar (one square per day; darker with a number when they posted at 2+ workouts that day, Q days ringed in gold, a green dot on Q-Source days), posts per month, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
