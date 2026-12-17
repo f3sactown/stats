@@ -26,8 +26,10 @@ const nameBtn = n => `<a class="namebtn" href="pax-vault.html#pax=${encodeURICom
 const aoBtn = a => `<button type="button" class="aobtn" data-ao="${esc(a)}">${esc(a)}</button>`;
 
 // ---- Data ------------------------------------------------------------------
+let ROSTER = rosterFromCache(), PREV = previousFromCache();
 function prep(){
   WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);
+  dropEarlyFngs(WORKOUTS, ROSTER, PREV);   // joined F3 before their FNG post here: not an FNG here
   WORKOUTS.forEach(w => { w.t = Date.UTC(w.y, w.m-1, w.d)/DAY; w.dow = dOf(w.t).getUTCDay() });
   WORKOUTS.sort((a,b) => a.t - b.t || a.ao.localeCompare(b.ao));
 }
@@ -306,7 +308,9 @@ function start(){
 }
 WORKOUTS = fromCache(); prep(); start();
 if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL)]).then(([m, s]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), fetchPrevious()]).then(([m, s, ro, pv]) => {
+  if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}
+  if (pv.status === "fulfilled" && pv.value) PREV = pv.value;
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";
   if (m.status === "fulfilled") try { const l = fromRows(m.value); if (l.length) live = l; else why = "no workouts found" } catch(e) { why = e.message }

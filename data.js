@@ -152,6 +152,13 @@ function previousFromRows(rows){
 function previousFromCache(){if(!HAS_PREVIOUS)return null;const c=cacheGet("previous");return c?new Map(c.data):null}
 // Read the previous region's sheet (resolves to null without PREVIOUS_REGION or when it can't be read)
 function fetchPrevious(){return HAS_PREVIOUS?fetchCSV(PREVIOUS_CSV_URL).then(previousFromRows).then(m=>m.size?m:previousFromCache(),()=>previousFromCache()):Promise.resolve(null)}
+// A PAX who joined F3 before their FNG post here (Date Named, or a post in the previous region, earlier
+// than that post) wasn't an FNG here: drop just that PAX's FNG mark, everywhere it shows. Changes workouts in place.
+function dropEarlyFngs(workouts,roster,prev){
+  if(!roster&&!prev)return;
+  for(const w of workouts){if(!w.fng||!w.fng.length)continue;const t=Date.UTC(w.y,w.m-1,w.d)/864e5;
+    w.fng=w.fng.filter(p=>{const j=minT(prev?prev.get(p):null,roster?(roster.get(p)||{}).named:null);return j==null||j>=t})}
+}
 // A PAX's F3versary (and Joined date): the earliest of their first post in the previous region,
 // their Date Named on the Roster, and their first post here when they were an FNG on it.
 // first = {t, fng} for their first post here (or null). -> {t, src: "previous"|"named"|"fng"} or null

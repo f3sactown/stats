@@ -11,7 +11,7 @@ const MIA_MIN_POSTS = 10, MIA_FROM_DAYS = 21, MIA_TO_DAYS = 182;
 const QK_FROM = 30, QK_TO = 364;   // Q Kotters: last Q 30 to 364 days ago, as on the PAX Vault
 const MS_EVERY = 100, MS_NEAR = 15, MS_ACTIVE_DAYS = 30;   // post milestones every 100; "almost there" = within 15 and posted in the last 30 days
 
-let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), FIRST = new Map();
+let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), PREV = previousFromCache(), FIRST = new Map();
 let FIRSTQ = new Map(), LASTVIEW = null;   // first Q on record per PAX (VQs); what the cards last showed (detail view)
 let DRC = {w: [], qs: []}, QSOURCE = null, TOWER = towerFromCache(), twAll = false;
 let CUR = null;   // current date range {k,label,a,b,pa,pb,prior}; a/b are day numbers
@@ -30,6 +30,7 @@ function prep(){
   DRC = drCredit(WORKOUTS.downrange);   // verified downrange entries: only the Tower Challenge standings count them
   QSOURCE = WORKOUTS.qsource || null;   // Q-Source rows (Tower Challenge); kept apart from workouts
   WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);   // Sites "Q Source Only" AOs aren't workouts
+  dropEarlyFngs(WORKOUTS, ROSTER, PREV);   // joined F3 before their FNG post here: not an FNG here
   WORKOUTS.forEach(w => { w.t = Date.UTC(w.y, w.m-1, w.d)/DAY; w.dow = dOf(w.t).getUTCDay() });
   WORKOUTS.sort((a,b) => a.t-b.t || a.ao.localeCompare(b.ao));
   FIRST = new Map(); FIRSTQ = new Map();
@@ -444,7 +445,8 @@ function start(){
 }
 WORKOUTS = fromCache(); prep(); if (WORKOUTS.length) pickRange(); start();
 if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject()]).then(([m, s, ro, tw]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject(), fetchPrevious()]).then(([m, s, ro, tw, pv]) => {
+  if (pv.status === "fulfilled" && pv.value) PREV = pv.value;
   if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}

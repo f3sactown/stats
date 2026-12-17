@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.59.3 (build 104) - 2026-12-17
+
+- A PAX who joined F3 before their FNG post here (their Date Named, or a post in the previous region, is earlier) isn't treated as an FNG here: their FNG mark is ignored for that PAX only. The PAX Vault drops their "FNG at" tile, and they're left out of the FNG counts and lists on the Gloom Report and Site Query.
+
 ## v1.59.2 (build 103) - 2026-12-17
 
 - F3versaries: anniversaries still to come in the range get a green "Coming up" tag (past ones stay greyed out, today's highlighted), and the subtitle says how many are coming up and what the shading means.
