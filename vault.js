@@ -90,11 +90,14 @@ function streaks(list){                       // list of workouts, oldest first
   return {best, bestStart: bestEnd != null ? bestEnd - (best-1)*7 : null, bestEnd, current};
 }
 const isQ = (w, p) => w.qs.includes(p);
+// KPI card notes: how many of the count are verified downrange entries ("2 downrange", or "2 downrange (1 Q'd)" for Q Source)
+const drN = (n, q) => n ? `${fmt(n)} downrange${q ? ` (${fmt(q)} Q'd)` : ""}` : "";
+const DR_NOTE = ". Verified downrange entries (Downrange page) count too; the note says how many";
 // Q-Source sessions for one PAX (separate from workouts): one per date, {t, ao, post, q}, oldest first
 function qsourceOf(p){
   if (!QSOURCE) return null;
   const m = new Map();
-  for (const r of QSOURCE){ if (r.pax !== p) continue; const x = m.get(r.t) || {t:r.t, ao:r.ao, post:false, q:false}; x.post = x.post || r.post; x.q = x.q || r.q; if (!x.ao) x.ao = r.ao; m.set(r.t, x) }
+  for (const r of QSOURCE){ if (r.pax !== p) continue; const x = m.get(r.t) || {t:r.t, ao:r.ao, post:false, q:false}; x.post = x.post || r.post; if (r.dr){ x.drPost = x.drPost || r.post; x.drQ = x.drQ || r.q } x.q = x.q || r.q; if (!x.ao) x.ao = r.ao; m.set(r.t, x) }
   return [...m.values()].sort((a,b) => a.t - b.t);
 }
 
@@ -181,7 +184,7 @@ const gridLines = max => [max, max/2].map(v => `<div class="gl" style="bottom:${
 function profile(p){
   const all = PAX.get(p) || [], list = all.filter(inScope);
   const roster = ROSTER && ROSTER.get(p);
-  const aoCount = {}; list.forEach(w => aoCount[w.ao] = (aoCount[w.ao]||0) + 1);
+  const aoCount = {}; list.forEach(w => { if (!w.dr) aoCount[w.ao] = (aoCount[w.ao]||0) + 1 });   // downrange isn't an AO here
   const home = Object.entries(aoCount).sort((a,b) => b[1]-a[1])[0];
   const fngW = all.find(w => w.fng && w.fng.includes(p));
   const qList = list.filter(w => isQ(w, p));
@@ -214,8 +217,8 @@ function profile(p){
   const avgSize = list.length ? list.reduce((s,w) => s+w.n, 0)/list.length : 0;
   const D = W(["date","ao","pax","post"]);
   const cards = [
-    ["Posts", fmt(list.length), rank ? `#${rank} of ${fmt(counts.size)} PAX` : "", `Workouts this PAX posted at in ${scopeLabel()}.\nCalc: count of workouts listing this PAX (once per workout).\nData: ${D}`],
-    ["Q's", fmt(qList.length), list.length ? `${Math.round(qList.length/list.length*100)}% of posts` : "", `Workouts this PAX led.\nCalc: workouts where this PAX has ${CONFIG.cols.master.q} = 1 (co-Qs count for each Q).\nData: ${W(["date","ao","pax","post","q"])}`],
+    ["Posts", fmt(list.length), [rank ? `#${rank} of ${fmt(counts.size)} PAX` : "", drN(list.filter(w => w.dr).length)].filter(Boolean).join(" · "), `Workouts this PAX posted at in ${scopeLabel()}.\nCalc: count of workouts listing this PAX (once per workout)${DR_NOTE}.\nData: ${D}`],
+    ["Q's", fmt(qList.length), [list.length ? `${Math.round(qList.length/list.length*100)}% of posts` : "", drN(qList.filter(w => w.dr).length)].filter(Boolean).join(" · "), `Workouts this PAX led.\nCalc: workouts where this PAX has ${CONFIG.cols.master.q} = 1 (co-Qs count for each Q)${DR_NOTE}.\nData: ${W(["date","ao","pax","post","q"])}`],
     ["AOs Visited", fmt(Object.keys(aoCount).length), home ? `most at ${home[0]}` : "", `Different AOs this PAX posted at.\nCalc: count of distinct AO names among their workouts.\nData: ${D}`],
     ["Posts per Week", weeksSpan ? (list.length/weeksSpan).toFixed(2) : "0", weeksSpan ? `over ${fmt(weeksSpan)} weeks` : "", `How often this PAX posts.\nCalc: posts ÷ weeks from their first post in ${scopeLabel()} to the end of the period.\nData: ${D}`],
     ["Post %", `${Math.round(pct)}%`, `of region workout days`, `How often this PAX posts on days the region has a workout.\nCalc: posts ÷ days with at least one workout in the region, from their first post (or the start of ${scopeLabel()}) to the end of the period. Matches Post % on the F3 South Fork tools.\nData: ${D}`],
@@ -228,7 +231,7 @@ function profile(p){
     ]),
     ["Last Post", lastPost != null ? short(lastPost) : "–", lastPost != null ? `${fmt(end - lastPost)} day${end - lastPost === 1 ? "" : "s"} before the latest workout` : "", `Most recent workout this PAX posted at in ${scopeLabel()}.\nData: ${D}`],
     ["Avg Workout Size", avgSize.toFixed(1), "PAX at their workouts", `Average number of PAX at the workouts this PAX attended.\nCalc: sum of PAX at their workouts ÷ their posts.\nData: ${D}`],
-    ...!SHOW_QSOURCE ? [] : [["Q Source", qsr ? fmt(qsr.filter(x => x.post).length) : "–", qsr ? `${fmt(qsr.filter(x => x.q).length)} Q'd · ${qsrAll.length ? `last ${short(qsrAll[qsrAll.length-1].t)}` : "never"}` : "needs the live sheet", `Q-Source sessions this PAX attended in ${scopeLabel()} (kept separate from workouts), and how many they led.\nCalc: dates with ${CONFIG.cols.master.qsource} = 1 for this PAX; Q'd = dates with ${CONFIG.cols.master.qqsource} = 1. One per date.\nData: ${W(["date","pax","qsource","qqsource"])}`]]
+    ...!SHOW_QSOURCE ? [] : [["Q Source", qsr ? fmt(qsr.filter(x => x.post).length) : "–", qsr ? [`${fmt(qsr.filter(x => x.q).length)} Q'd`, qsrAll.length ? `last ${short(qsrAll[qsrAll.length-1].t)}` : "never", drN(qsr.filter(x => x.drPost).length, qsr.filter(x => x.drQ).length)].filter(Boolean).join(" · ") : "needs the live sheet", `Q-Source sessions this PAX attended in ${scopeLabel()} (kept separate from workouts), and how many they led.\nCalc: dates with ${CONFIG.cols.master.qsource} = 1 for this PAX; Q'd = dates with ${CONFIG.cols.master.qqsource} = 1. One per date.\nData: ${W(["date","pax","qsource","qqsource"])}`]]
   ];
   document.querySelectorAll("#streakUnit button").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === STREAK_UNIT));
   LASTP = {p, all, list, qList, qsrAll, qsr, cards};
