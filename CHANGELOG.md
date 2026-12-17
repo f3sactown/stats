@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.59.1 (build 102) - 2026-12-17
+
+- PAX Vault cards: Posts, Q's and Q Source now say how many of their count are verified downrange entries, e.g. "#13 of 335 PAX · 2 downrange" or "2 Q'd · last Dec 4 · 1 downrange (1 Q'd)". No new cards.
+- PAX Vault: AOs Visited (and the most-visited AO) no longer counts Downrange as an AO.
+
 ## v1.59.0 (build 101) - 2026-12-17
 
 - New optional **Downrange** page (variable `DOWNRANGE`: the sheet's web app link, the photo email and the AO name). A PAX picks their name, the date (no future dates), the location and what they did (Posted, Q'd, Attended Q-Source, Q'd Q-Source; none ticked to start). Every field is required. Submitting adds the row(s) to the workout tab in the usual format, with AO "Downrange" and the new DR Location column. The page then asks them to email the group photo, with a button that fills in the subject ("Downrange - Name - date").
