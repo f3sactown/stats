@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="stats-build" content="101">
+<script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stats">
+<meta name="application-name" content="Stats">
+<title>Downrange</title>
+<meta name="color-scheme" content="light dark">
+<script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="palette.js?v=101"></script>
+<script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css?v=101">
+<link rel="stylesheet" href="palettes.css?v=101">
+<link rel="stylesheet" href="charts.css?v=101">
+<style>
+/* Downrange: log a post, Q or Q-Source at another region */
+.drf{display:grid;gap:14px;max-width:560px}
+.drf label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+.drf label.f small{font-weight:400;color:var(--muted);font-size:12px}
+.drf input[type=search],.drf input[type=text],.drf input[type=date]{font:600 16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;box-sizing:border-box;color-scheme:light dark}
+.drf input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.drf fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;margin:0;display:grid;gap:10px}
+.drf legend{font-weight:600;font-size:14px;padding:0 4px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;user-select:none;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.chk:has(input:checked){border-color:var(--h4);background:color-mix(in srgb,var(--h4) 14%,var(--bg))}
+.chk input{width:18px;height:18px;accent-color:var(--h4);margin:0;cursor:pointer}
+.photo{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);padding:10px 12px;border:1px dashed var(--line);border-radius:8px}
+.photo b{color:var(--ink)}
+.photo svg{flex:none;width:20px;height:20px;margin-top:1px;stroke:var(--ink)}
+.drf .act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#drSubmit{font:700 16px var(--body);color:var(--t4);background:var(--h4);border:0;border-radius:8px;padding:11px 22px;cursor:pointer}
+#drSubmit:disabled{opacity:.45;cursor:not-allowed}
+#drSubmit:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.need{font-size:13px;color:var(--muted);margin:0}
+.need.ready{color:var(--good)}
+.dr-msg{padding:12px 14px;border-radius:8px;font-size:14px;display:grid;gap:10px;justify-items:start}
+.dr-msg.ok{border:1px solid var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.dr-msg.bad{border:1px solid var(--bad);color:var(--bad)}
+.dr-mail{text-decoration:none}
+</style>
+</head>
+<body data-page="downrange" data-title="Downrange">
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+  <header>
+    <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
+    <div class="eyebrow"><span data-brand></span></div>
+    <h1>Downrange</h1>
+    <p class="lede">Posted, Q'd or went to Q-Source in another region? Posting downrange is encouraged, and it counts here too. Enter it below, then email the group photo. It counts toward your totals once it's verified.</p>
+  </header>
+
+  <section class="panel" id="noDr" hidden>
+    <h2>Downrange isn't set up</h2>
+    <p class="sub" style="margin:0">This region hasn't turned on downrange entries. An admin can with the DOWNRANGE repository variable (see the README).</p>
+  </section>
+
+  <span class="source needs-dr" id="source">Loading…</span>
+
+  <section class="panel needs-dr">
+    <h2>Log a downrange workout<span data-info="form" data-what="Log a downrange workout"></span></h2>
+    <p class="sub">It's downrange when you post at an official workout in another region. Every field is required.</p>
+    <form class="drf" id="drForm" novalidate autocomplete="off">
+      <label class="f">Your F3 name
+        <input type="search" id="drPax" list="paxList" placeholder="Search your F3 name…" required>
+        <datalist id="paxList"></datalist>
+      </label>
+      <label class="f">Date
+        <input type="date" id="drDate" required>
+        <small>Today or earlier.</small>
+      </label>
+      <label class="f">Location
+        <input type="text" id="drLoc" maxlength="120" placeholder="Region and AO, e.g. F3 Delta · The Grid" required>
+      </label>
+      <fieldset><legend>What did you do?</legend><div class="types" id="drTypes"></div></fieldset>
+      <div class="photo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Then email the group photo to <b id="drEmail"></b> with the subject <b>Downrange</b> and your name. After you submit, a button writes the email for you.</span></div>
+      <div class="act"><button type="submit" id="drSubmit" disabled>Submit</button></div>
+      <p class="need" id="drNeed" aria-live="polite"></p>
+      <div class="dr-msg" id="drMsg" hidden aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="panel" hidden>
+    <h2><span id="drListTitle">Downrange</span><span data-info="list" data-what="Downrange entries"></span></h2>
+    <p class="sub" id="drListSub"></p>
+    <div id="drList"></div>
+  </section>
+
+  <p class="notes needs-dr">Downrange entries are kept out of the region's own numbers (workouts, AOs, the heatmap). Verified ones count toward the PAX's posts, Qs, Q-Source and the challenge. Retired PAX are hidden.</p>
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script src="site-config.js?v=101"></script>
+<script src="config.js?v=101"></script>
+<script src="data.js?v=101"></script>
+<script src="site.js?v=101"></script>
+<script src="downrange.js?v=101"></script>
+</body>
+</html>

@@ -45,6 +45,7 @@ function regionSettings(){
   const tabs = ["master", "sites", "roster"].concat(c.challenge ? ["tower"] : [], c.previous ? ["previous"] : []);
   const cols = tabs.map(t => {
     const fields = {...c.cols[t]}; if (t === "sites" && !c.challenge) delete fields.challenge;
+    if (t === "master" && !c.downrange){ delete fields.drLocation; delete fields.drVerified }   // only with DOWNRANGE
     if (!SHOW_QSOURCE) for (const f of QSOURCE_COLS[t] || []) delete fields[f];   // FiA: no Q-Source
     return `<div><b>${e(c.tabs[t] || t)}</b> <span class="muted">(${t})</span>${map(fields)}</div>`;
   }).join("");
@@ -61,6 +62,7 @@ function regionSettings(){
     ["TABS", map(Object.fromEntries(tabs.map(t => [t, c.tabs[t]])))],
     ["COLUMNS", `<div class="grp">${cols}</div>`],
     ["CHALLENGE", ch],
+    ["DOWNRANGE", c.downrange ? map(c.downrange) : `<span class="muted">Not set, so there's no Downrange page.</span>`],
     ["PREVIOUS_REGION", c.previous ? link(c.previous) : `<span class="muted">Not set, so ${e(c.org || "F3")}versaries use the Roster's Date Named and FNG posts here.</span>`]
   ];
   $("ro").innerHTML = rows.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");

@@ -22,6 +22,10 @@ There are no defaults: everything comes from these variables.
   PREVIOUS_REGION  Google Sheet link or ID of the region PAX came from (shared as "Anyone with the link").
              A PAX's first post there is their F3versary and their Joined date. Needs TABS "previous" and
              COLUMNS "previous" (date, pax).
+  DOWNRANGE  JSON: turns on the Downrange page, e.g. {"url": "https://script.google.com/macros/s/…/exec",
+             "email": "contact@example.com", "ao": "Downrange"}: the sheet's web app (scripts/downrange.gs) that
+             writes entries, where PAX send the group photo, and the AO name written. Needs COLUMNS master
+             drLocation and drVerified.
 
 A missing or wrong variable never stops the build: the site is published anyway and every
 page explains what to fix (config.js decides what's required, the same check the pages run).
@@ -65,7 +69,7 @@ def env_json(name):
 def run_config_js(cfg):
     """Run config.js (the pages' own check) with these settings: its field list and what's missing."""
     js = (f"const DEFAULT_CONFIG = {json.dumps(cfg)};\n" + (ROOT / "config.js").read_text() +
-          "\nprocess.stdout.write(JSON.stringify({fields: FIELD_INFO, challenge: CHALLENGE_KEYS, setup: SETUP}))")
+          "\nprocess.stdout.write(JSON.stringify({fields: FIELD_INFO, challenge: CHALLENGE_KEYS, downrange: DOWNRANGE_KEYS, setup: SETUP}))")
     try:
         return json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as e:
@@ -107,6 +111,14 @@ def config():
                 problem("CHALLENGE", f'"{k}" must be a number 0 or more')
             else:
                 cfg["tower"][k] = int(v)
+    dr = env_json("DOWNRANGE")
+    if dr is not None:
+        cfg["downrange"] = {}
+        for k, v in dr.items():
+            if k not in schema["downrange"]:
+                problem("DOWNRANGE", f'has an unknown key "{k}" (use {", ".join(schema["downrange"])})')
+            elif isinstance(v, str):
+                cfg["downrange"][k] = v
     return cfg
 
 
@@ -188,6 +200,7 @@ PAGES = {   # file -> (page name, description); the old addresses redirect, so t
   "gloom-report.html": ("Gloom Report", "Region totals, trends, workout sizes, leaderboards and FNGs for {b}."),
   "pax-vault.html":    ("PAX Vault", "Every {b} PAX's record: posts, Qs, streaks, milestones and where they rank."),
   "challenge.html":    ("Challenge", "The {b} challenge: the goals, the time left, each PAX's progress and the standings."),
+  "downrange.html":    ("Downrange", "Log a {b} post, Q or Q-Source from another region for credit."),
   "site-query.html":   ("Site Query", "Everything about one {b} AO: attendance, Qs, FNGs and regulars."),
   "q-wrangler.html":   ("Q Wrangler", "Who should Q next at {b}: future VQs, PAX due for a Q, veteran Qs to help, and AOs leaning on one Q."),
   "heatmap.html":      ("Attendance Heatmap", "Every {b} workout by AO and week, with the PAX count."),

@@ -23,9 +23,10 @@ const inStandings = p => !isDownrangeName(p) && !/\(\s*2\.0\s*\)/.test(p);
 
 // ---- Data ------------------------------------------------------------------
 function prep(){
-  QSOURCE = WORKOUTS.qsource || null;
+  const credit = drCredit(WORKOUTS.downrange);   // verified downrange posts, Qs and Q-Source count toward the challenge
+  QSOURCE = WORKOUTS.qsource ? WORKOUTS.qsource.concat(credit.qs) : null;
   if (QSOURCE) QSOURCE.forEach(r => r.t = Date.UTC(r.y, r.m-1, r.d)/DAY);
-  WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);
+  WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly).concat(credit.w);
   WORKOUTS.forEach(w => w.t = Date.UTC(w.y, w.m-1, w.d)/DAY);
   WORKOUTS.sort((a,b) => a.t-b.t || a.ao.localeCompare(b.ao));
   PAX = new Map();

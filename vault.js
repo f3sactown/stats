@@ -30,15 +30,18 @@ const iso = t => dOf(t).toISOString().slice(0,10);
 
 // ---- Data ------------------------------------------------------------------
 let DAYS = [], DAY_IX = new Map();   // every date with at least one workout in the region
+let DR = [];                          // downrange entries (verified or not), for the Downrange list
 function prep(){
-  QSOURCE = WORKOUTS.qsource || null;
+  DR = (WORKOUTS.downrange || []).map(r => ({...r, t: Date.UTC(r.y, r.m-1, r.d)/DAY}));
+  const credit = drCredit(DR);        // verified downrange posts, Qs and Q-Source count toward the PAX's own totals
+  QSOURCE = WORKOUTS.qsource ? WORKOUTS.qsource.concat(credit.qs) : null;
   if (QSOURCE) QSOURCE.forEach(r => r.t = Date.UTC(r.y, r.m-1, r.d)/DAY);
-  WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly);
+  WORKOUTS = WORKOUTS.filter(w => !(SITES.get(w.ao) || {}).qsourceOnly).concat(credit.w);
   WORKOUTS.forEach(w => { w.t = Date.UTC(w.y, w.m-1, w.d)/DAY; w.dow = dOf(w.t).getUTCDay() });
   WORKOUTS.sort((a,b) => a.t-b.t || a.ao.localeCompare(b.ao));
   PAX = new Map();
   for (const w of WORKOUTS) for (const p of w.pax){ if (!PAX.has(p)) PAX.set(p, []); PAX.get(p).push(w) }
-  DAYS = [...new Set(WORKOUTS.map(w => w.t))]; DAY_IX = new Map(DAYS.map((t,i) => [t,i]));
+  DAYS = [...new Set(WORKOUTS.filter(w => !w.dr).map(w => w.t))].sort((a,b) => a-b); DAY_IX = new Map(DAYS.map((t,i) => [t,i]));
 }
 const lastT = () => WORKOUTS[WORKOUTS.length-1].t;
 const isAll = () => CUR.k === "all";
@@ -52,14 +55,14 @@ function scopeLabel(){
 
 // Daily streak: consecutive region workout days (days with no workout anywhere don't break it)
 function dailyStreak(list){
-  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)))].sort((a,b) => a-b);
+  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)).filter(i => i != null))].sort((a,b) => a-b);
   let best = 0, end = null, run = 0, prev = null;
   for (const i of ix){ run = prev != null && i - prev === 1 ? run + 1 : 1; if (run > best){ best = run; end = i } prev = i }
   return {best, start: end != null ? DAYS[end - best + 1] : null, end: end != null ? DAYS[end] : null};
 }
 // Current daily streak: consecutive region workout days with a post, ending on the latest workout day (or the one before)
 function currentDaily(list){
-  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)))].sort((a,b) => a-b);
+  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)).filter(i => i != null))].sort((a,b) => a-b);
   if (!ix.length || ix[ix.length-1] < DAYS.length - 2) return 0;
   let n = 1; for (let i = ix.length-1; i > 0 && ix[i] - ix[i-1] === 1; i--) n++;
   return n;
@@ -248,6 +251,7 @@ function profile(p){
   events(p, list);
   $("qsrc").closest(".panel").hidden = !SHOW_QSOURCE;
   if (SHOW_QSOURCE) qsourcePanel(qsr);
+  drPanel(p);
   document.querySelector(".panel.tower").hidden = !HAS_CHALLENGE;
   if (HAS_CHALLENGE) towerPanel(p);
   log(p, list);
@@ -264,7 +268,7 @@ function weekRuns(list){
   return out.map(r => ({n: r.n, start: r.start, end: r.endWk + 6}));
 }
 function dayRuns(list){
-  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)))].sort((a, b) => a - b), out = [];
+  const ix = [...new Set(list.map(w => DAY_IX.get(w.t)).filter(i => i != null))].sort((a, b) => a - b), out = [];
   for (const i of ix){ const r = out[out.length - 1]; if (r && i - r.e === 1){ r.n++; r.e = i } else out.push({n: 1, s: i, e: i}) }
   return out.map(r => ({n: r.n, start: DAYS[r.s], end: DAYS[r.e]}));
 }
@@ -509,13 +513,24 @@ const TABLES = {
       return [...m].map(([p,x]) => ({name:p, posts:x.posts.size, q:x.q.size})) },
     cell: {}},
   aos: {label:"AOs", cols:[["name","Name"],["posts","Posts"],["aos","AOs Posted"],["aoPct","AO Percent"]],
-    sub: () => { const n = new Set(WORKOUTS.filter(inScope).map(w => w.ao)).size; return `How many different AOs each PAX posted at in ${scopeLabel()}, out of ${n} AO${n===1?"":"s"} that met.` },
+    sub: () => { const n = new Set(WORKOUTS.filter(w => inScope(w) && !w.dr).map(w => w.ao)).size; return `How many different AOs each PAX posted at in ${scopeLabel()}, out of ${n} AO${n===1?"":"s"} that met.` },
     info: () => `AOs Posted = different AOs a PAX posted at in the period. AO Percent = AOs Posted ÷ AOs with at least one workout in the period. Tip: pick a month for the "this month's AOs" view.\nData: ${W(["date","ao","pax","post"])}`,
-    rows(){ const ws = WORKOUTS.filter(inScope), total = new Set(ws.map(w => w.ao)).size, m = new Map();
+    rows(){ const ws = WORKOUTS.filter(w => inScope(w) && !w.dr), total = new Set(ws.map(w => w.ao)).size, m = new Map();
       ws.forEach(w => w.pax.forEach(p => { if (!m.has(p)) m.set(p, {posts:0, aos:new Set()}); const x = m.get(p); x.posts++; x.aos.add(w.ao) }));
       return [...m].map(([p,x]) => ({name:p, posts:x.posts, aos:x.aos.size, aoPct: total ? x.aos.size/total*100 : 0})) },
     cell: {aoPct:v => Math.round(v)+"%"}}
 };
+// ---- Downrange: every entry for this PAX (all time) and whether it's verified
+function drPanel(p){
+  const mine = DR.filter(r => r.pax === p), panel = $("drPanel");
+  panel.hidden = !mine.length && !HAS_DOWNRANGE;
+  if (panel.hidden) return;
+  const v = mine.filter(r => r.verified).length;
+  $("drSub").textContent = mine.length ? `${fmt(mine.length)} entr${mine.length === 1 ? "y" : "ies"}, ${fmt(v)} verified. Verified ones count in the posts, Qs and Q-Source above; pending ones don't yet. All time.` : "No downrange entries yet.";
+  $("drList").innerHTML = drTable(mine);
+  $("drAdd").hidden = !HAS_DOWNRANGE;
+  $("drAdd").href = "downrange.html#" + new URLSearchParams({pax: p});
+}
 // ---- Tower Challenge ---------------------------------------------------------
 // In the challenge year: G.posts posts, every challenge site G.siteVisits times, G.qs Qs,
 // G.qsourceQs Q-Source Qs, G.qsource Q-Source posts and G.events qualifying 1st F events.
@@ -653,6 +668,7 @@ const BOARD_INFO = {
   qs: () => `Workouts this PAX led in the period, with co-Qs and PAX count.\nData: ${W(["date","ao","pax","post","q"])}`,
   tower: () => `Progress toward the ${G.year} ${challengeName()}: ${towerRule()}. Each bar is one goal; the total is everything done (each goal capped) ÷ everything required. Site chips show visits to each challenge site.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   events: () => `Workouts at special events (AO names with a year or CSAUP, e.g. "2026 Holla Turkey Bowl") this PAX posted at in the period.\nData: ${W(["date","ao","pax","post","q"])}`,
+  dr: () => `Posts, Qs and Q-Source at other regions, entered on the Downrange page (AO "${DR_AO || "Downrange"}" or a DR Location on the ${CONFIG.tabs.master} tab). Verified = ${CONFIG.cols.master.drVerified || "DR Verified"} is Yes or True; only verified entries count toward this PAX's totals.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource","drLocation","drVerified"])}`,
   log: () => `Every workout this PAX posted at in the period: date, AO, PAX count and the Q.\nData: ${W(["date","ao","pax","post","q"])}`
 };
 function drawInfo(){ document.querySelectorAll("[data-info]").forEach(el => el.innerHTML = infoTip(BOARD_INFO[el.dataset.info](), el.dataset.what)) }

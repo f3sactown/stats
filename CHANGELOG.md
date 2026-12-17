@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.59.0 (build 101) - 2026-12-17
+
+- New optional **Downrange** page (variable `DOWNRANGE`: the sheet's web app link, the photo email and the AO name). A PAX picks their name, the date (no future dates), the location and what they did (Posted, Q'd, Attended Q-Source, Q'd Q-Source; none ticked to start). Every field is required. Submitting adds the row(s) to the workout tab in the usual format, with AO "Downrange" and the new DR Location column. The page then asks them to email the group photo, with a button that fills in the subject ("Downrange - Name - date").
+- `scripts/downrange.gs`: the Apps Script to install in the Google Sheet, which writes the entries (it never touches DR Verified).
+- Below the form and on the PAX Vault: each PAX's downrange entries, marked Verified (DR Verified = Yes / True) or Pending.
+- Only verified downrange entries count, toward the PAX's own posts, Qs, Q Source and challenge progress. Region numbers (workouts, AOs, heatmap) leave downrange out. New optional `COLUMNS` master fields: `drLocation`, `drVerified`.
+
 ## v1.58.1 (build 100) - 2026-12-17
 
 - PAX Vault: the name card's details are now labelled tiles (Home AO with their posts there, Region, Joined F3 with how long ago and where the date comes from, FNG at, First post in the region with the AO) instead of one wrapping line, and the Streaks in Days / Weeks switch sits below a divider.

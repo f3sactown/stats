@@ -119,6 +119,23 @@ Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `
 
 Link straight to a PAX with `challenge.html#pax=Name`. Tapping a PAX's row in the Gloom Report's Tower Challenge standings opens here too.
 
+## Downrange
+
+`downrange.html` (the **Downrange** tab, shown only when the `DOWNRANGE` variable is set) lets a PAX log a post, Q, Q-Source or Q-Source Q at another region:
+
+- Every field is required: their F3 name (picked from the list), the date (today or earlier, never in the future), the location (region and AO) and at least one of **Posted**, **Q'd**, **Attended Q-Source** and **Q'd Q-Source** (none are ticked to start; Q'd ticks Posted along with it). An entry that's already in the sheet for that date can't be sent twice.
+- Submitting adds a row to the workout tab with the AO set to `DOWNRANGE`'s `ao` (e.g. "Downrange"), the date, the PAX, Post / Q and the DR Location, plus a second row for Q-Source (QSource / Q QSource), in the same format as every other row.
+- It then asks the PAX to email the group photo to `DOWNRANGE`'s `email`, with a button that writes the email (subject "Downrange - Name - date").
+- Below the form, and on the PAX Vault: every downrange entry for the PAX and whether it's **verified** (DR Verified = Yes or True).
+
+Only verified entries count, and only toward the PAX's own numbers: PAX Vault posts, Qs, Q Source and leaderboards, and the challenge (Challenge page, Vault, Gloom Report standings). The region's own numbers (workouts, AOs, heatmap, Site Query) leave downrange out.
+
+### Turn it on
+
+1. In the Google Sheet: **Extensions › Apps Script**, paste `scripts/downrange.gs`, save, then **Deploy › New deployment › Web app**, Execute as **Me**, access **Anyone**. Copy the web app link.
+2. Add `drLocation` and `drVerified` to `COLUMNS` › `master` (e.g. `"drLocation": "DR Location", "drVerified": "DR Verified"`).
+3. Add the `DOWNRANGE` variable, e.g. `{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@f3sactown.com", "ao": "Downrange"}`, and run the deploy workflow.
+
 ## Q-Source Matrix
 
 Only for F3 regions: with `ORG` = `FiA` the page is hidden (no tab; its address opens the Gloom Report), along with every other Q-Source item on the site.
@@ -177,7 +194,7 @@ Only these sheet columns are used; everything else in the sheet is ignored:
 
 | Tab | Columns |
 | --- | --- |
-| Master Data | Post Date, AO Name, PAX Name, FNG, Post, Q, QSource, Q QSource |
+| Master Data | Post Date, AO Name, PAX Name, FNG, Post, Q, QSource, Q QSource, DR Location and DR Verified (with `DOWNRANGE`) |
 | Sites | AO Name, Day, City, Q Source, Q Source Only, Retired, Challenge |
 | Tower Data | PAX Name, 1st F Events, and one column per qualifying 1st F event (Y = attended) |
 | Roster | F3 Name, Date Joined, Region, Date Named (optional) |
@@ -221,9 +238,10 @@ No code changes needed. Everything region-specific comes from **repository varia
    | `WEBSITE` | Where the logo links to | `https://example.com/` |
    | `APP_NAME` | Name under the home-screen icon | `Stats` |
    | `TABS` | Every tab name, as JSON: `master`, `sites`, `roster` (and `tower` with `CHALLENGE`, `previous` with `PREVIOUS_REGION`) | `{"master": "Master Data", "sites": "Sites", "roster": "Roster", "tower": "Tower Data"}` |
-   | `COLUMNS` | Every column header, as JSON by tab then field. Fields: `master` date, ao, pax, fng, post, q, qsource, qqsource; `sites` ao, day, city, qsource, qsourceOnly, retired (and challenge with `CHALLENGE`); `roster` name, joined, region, named (optional: Date Named); `tower` name, events (with `CHALLENGE`); `previous` date, pax (with `PREVIOUS_REGION`) | `{"master": {"date": "Post Date", "ao": "AO Name", …}, "sites": {…}, "roster": {…}}` |
+   | `COLUMNS` | Every column header, as JSON by tab then field. Fields: `master` date, ao, pax, fng, post, q, qsource, qqsource (and drLocation, drVerified with `DOWNRANGE`); `sites` ao, day, city, qsource, qsourceOnly, retired (and challenge with `CHALLENGE`); `roster` name, joined, region, named (optional: Date Named); `tower` name, events (with `CHALLENGE`); `previous` date, pax (with `PREVIOUS_REGION`) | `{"master": {"date": "Post Date", "ao": "AO Name", …}, "sites": {…}, "roster": {…}}` |
    | `CHALLENGE` | Optional. The yearly challenge's `name` and every goal: `year`, `posts`, `siteVisits`, `qs`, `qsourceQs`, `qsource`, `events`. Leave it out and the challenge sections (Gloom Report standings, PAX Vault progress card and table) are hidden, and the Tower Data tab isn't read. | `{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}` |
    | `PREVIOUS_REGION` | Optional. The Google Sheet link (or ID) of the region PAX came from, shared as Anyone with the link. A PAX's first post there becomes their F3versary and PAX Vault Joined date (if earlier than their Date Named or FNG post here). Needs `TABS` `previous` (its workout tab) and `COLUMNS` `previous` (`date`, `pax`). | `https://docs.google.com/spreadsheets/d/…/edit` |
+   | `DOWNRANGE` | Optional. Turns on the Downrange page: `url` (the sheet's Apps Script web app, from `scripts/downrange.gs`), `email` (where PAX send the group photo) and `ao` (the AO name written, e.g. Downrange). Needs `COLUMNS` `master` `drLocation` and `drVerified`. | `{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@example.com", "ao": "Downrange"}` |
 
    `TABS` and `COLUMNS` can only name the fields the site already reads. A missing or wrong variable doesn't stop the build: the site is published with the explanation page, and the build log lists the same problems as warnings.
 4. **Settings → Pages → Source: GitHub Actions.** Add a custom domain there too if you have one; the `CNAME` file isn't used with the workflow.
@@ -259,6 +277,8 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO table, leaderboards, FNG's, regulars gone quiet |
 | `site-query.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
 | `tower.js` | Tower Challenge progress, shared by the Gloom Report, PAX Vault and Challenge page |
+| `downrange.html`, `downrange.js` | Downrange page: log a post, Q or Q-Source at another region |
+| `scripts/downrange.gs` | The Google Sheet's Apps Script web app that writes Downrange entries |
 | `challenge.html`, `challenge.js` | Challenge page: the current challenge, one PAX's progress and the standings |
 | `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles |

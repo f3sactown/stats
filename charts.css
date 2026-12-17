@@ -99,6 +99,17 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .cols .bar:nth-child(8n+7) i,.hbars .hb:nth-child(8n+7) .track i{background:var(--b7,var(--h4))}
 .cols .bar:nth-child(8n+8) i,.hbars .hb:nth-child(8n+8) .track i{background:var(--b8,var(--h4))}
 /* Progress bar (Tower Challenge) */
+/* Downrange entries (Vault and Downrange page) */
+.dr-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dr-l li{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.dr-l li.ok{border-color:color-mix(in srgb,var(--good) 55%,var(--line))}
+.dr-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dr-top b{font-weight:600}
+.dr-loc{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.dr-what{display:flex;flex-wrap:wrap;gap:4px}
+.dr-tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.dr-ok{color:var(--good);font-weight:600;font-size:13px;white-space:nowrap}
+.dr-wait{color:var(--muted);font-size:13px;white-space:nowrap}
 .pbar{display:inline-block;position:relative;height:10px;border-radius:5px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;vertical-align:middle}
 .pbar i{position:absolute;inset:0 auto 0 0;background:var(--h4);border-radius:5px}
 /* Days / Weeks toggle (streaks), shared */

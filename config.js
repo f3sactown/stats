@@ -4,7 +4,8 @@
 const FIELD_INFO = {
   master: { label: "Workout data", fields: {
     date: "Date of the workout", ao: "AO (workout site) name", pax: "PAX name", fng: "Marks a PAX's first post (1)",
-    post: "Marks a counted post (1)", q: "Marks the Q (1)", qsource: "Marks a Q-Source post (1), left out", qqsource: "Marks the Q-Source Q (1), left out" } },
+    post: "Marks a counted post (1)", q: "Marks the Q (1)", qsource: "Marks a Q-Source post (1), left out", qqsource: "Marks the Q-Source Q (1), left out",
+    drLocation: "Where a downrange post was (with DOWNRANGE)", drVerified: "Downrange entry verified: Yes / True (with DOWNRANGE)" } },
   sites: { label: "Sites", fields: {
     ao: "AO name (matches workout data)", day: "Day of the week", city: "City", qsource: "AO also hosts Q-Source",
     qsourceOnly: "AO is Q-Source only (left out)", retired: "AO is retired", challenge: "AO is a Tower Challenge site (Y)" } },
@@ -20,6 +21,7 @@ const FIELD_INFO = {
 // (scripts/build.py writes them into site-config.js when the site is published).
 // If a required one is missing or wrong, every page explains what to set instead of loading data.
 const TAB_KEYS = Object.keys(FIELD_INFO);                                     // master, sites, roster, tower, previous
+const DOWNRANGE_KEYS = ["url", "email", "ao"];   // DOWNRANGE: the sheet's web app link, where photos go, and the AO name written
 const CHALLENGE_KEYS = ["name", "year", "posts", "siteVisits", "qs", "qsourceQs", "qsource", "events"];
 // Q-Source fields: FiA regions don't use Q-Source, so these are optional there and never shown
 const QSOURCE_COLS = {master: ["qsource", "qqsource"], sites: ["qsource", "qsourceOnly"]}, QSOURCE_GOALS = ["qsource", "qsourceQs"];
@@ -30,6 +32,7 @@ const str = v => typeof v === "string" ? v.trim() : "";
 function normalizeConfig(raw){
   raw = raw && typeof raw === "object" ? raw : {};
   const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), logoSource: str(raw.logoSource), sheet: str(raw.sheet), app: str(raw.app), previous: str(raw.previous),
+    downrange: raw.downrange && typeof raw.downrange === "object" ? Object.fromEntries(DOWNRANGE_KEYS.map(k => [k, str(raw.downrange[k])])) : null,
     tabs: {}, cols: {}, challenge: !!(raw.tower && typeof raw.tower === "object"), tower: {}, problems: Array.isArray(raw.problems) ? raw.problems : []};
   for (const t of TAB_KEYS){
     cfg.tabs[t] = str((raw.tabs || {})[t]); cfg.cols[t] = {};
@@ -59,7 +62,13 @@ function configProblems(cfg){
   need("TABS", noTabs.length < tabs.length || !tabs.length, "missing");
   need("TABS", !noTabs.length, `needs ${noTabs.map(t => `"${t}"`).join(", ")}`);
   const noCols = [];
-  const optional = (t, f) => (t === "sites" && f === "challenge" && !cfg.challenge) || (t === "roster" && f === "named") || (!usesQsource(cfg) && isQsourceCol(t, f));
+  if (cfg.downrange){
+    const d = cfg.downrange, no = DOWNRANGE_KEYS.filter(k => !d[k]);
+    need("DOWNRANGE", !no.length, `needs ${no.map(k => `"${k}"`).join(", ")} (or leave DOWNRANGE out to hide the Downrange page)`);
+    need("DOWNRANGE", !d.url || /^https:\/\/script\.google\.com\//.test(d.url), `"url" must be the Apps Script web app link (https://script.google.com/…/exec)`);
+    need("DOWNRANGE", !d.email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email), `"email" isn't an email address`);
+  }
+  const optional = (t, f) => (t === "sites" && f === "challenge" && !cfg.challenge) || (t === "roster" && f === "named") || (t === "master" && /^dr/.test(f) && !cfg.downrange) || (!usesQsource(cfg) && isQsourceCol(t, f));
   for (const t of tabs) for (const f of Object.keys(cfg.cols[t])) if (!cfg.cols[t][f] && !optional(t, f)) noCols.push(`${t}.${f}`);
   const allCols = tabs.reduce((n, t) => n + Object.keys(cfg.cols[t]).filter(f => !optional(t, f)).length, 0);
   need("COLUMNS", noCols.length < allCols, "missing");
@@ -86,6 +95,8 @@ if (!HAS_QSOURCE_PAGE && typeof document !== "undefined" && document.body && doc
 // headers=1: row 1 is always the header. Without it, Google guesses, and drops header text in columns
 // it decides hold dates or numbers (a "Date Joined" header over a column of dates came back blank).
 const csvUrl = (cfg, tab) => `https://docs.google.com/spreadsheets/d/${sheetIdOf(cfg.sheet)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
+// Downrange page (DOWNRANGE): PAX enter posts, Qs and Q-Source from other regions, written to the sheet by its web app
+const HAS_DOWNRANGE = !!CONFIG.downrange && !SETUP_NEEDED;
 // The previous region's sheet (PREVIOUS_REGION): its workout data, for when a PAX first posted anywhere
 const HAS_PREVIOUS = !!CONFIG.previous && !SETUP_NEEDED;
 const PREVIOUS_CSV_URL = HAS_PREVIOUS ? csvUrl({sheet: CONFIG.previous}, CONFIG.tabs.previous) : "";
