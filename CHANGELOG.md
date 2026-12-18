@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.60.1 (build 106) - 2026-12-18
+
+- Page descriptions under each title run wider on larger screens (up to about 84 characters a line from 900 px up), so they take fewer lines.
+
 ## v1.60.0 (build 105) - 2026-12-18
 
 - New optional variable **LIGHT_THEME_LOGO**: the logo shown in light mode (the page header and the Settings preview), switching with the theme. `LOGO_URL` shows in dark mode and stays the source for the favicon, app icons and link previews. With only one of the two set, it's used everywhere, so `LOGO_URL` is no longer required when `LIGHT_THEME_LOGO` is set.

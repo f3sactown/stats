@@ -54,6 +54,7 @@ header .lede{grid-column:1 / -1}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5vw,44px);line-height:1;margin:0;text-wrap:balance;letter-spacing:.01em}
 .lede{margin:0;color:var(--muted);max-width:62ch}
+@media (min-width:900px){.lede{max-width:84ch}}   /* wider screens: fewer, longer lines */
 .controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .controls button,.controls select{font:600 15px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
 .controls select{min-width:180px}
