@@ -26,8 +26,9 @@ There are no defaults: everything comes from these variables.
              A PAX's first post there is their F3versary and their Joined date. Needs TABS "previous" and
              COLUMNS "previous" (date, pax).
   DOWNRANGE  JSON: turns on the Downrange page, e.g. {"url": "https://script.google.com/macros/s/…/exec",
-             "email": "contact@example.com", "ao": "Downrange"}: the sheet's web app (scripts/downrange.gs) that
-             writes entries, where PAX send the group photo, and the AO name written. Needs COLUMNS master
+             "email": "contact@example.com", "ao": "Downrange", "start": "2027-01-01"}: the sheet's web app (scripts/downrange.gs) that
+             writes entries, where PAX send the group photo, the AO name written and (optional) the first
+             date entries are taken; before it, the page says when it starts. Needs COLUMNS master
              drLocation and drVerified.
 
 A missing or wrong variable never stops the build: the site is published anyway and every

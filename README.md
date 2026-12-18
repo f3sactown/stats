@@ -123,6 +123,7 @@ Link straight to a PAX with `challenge.html#pax=Name`. Tapping a PAX's row in th
 
 `downrange.html` (the **Downrange** tab, shown only when the `DOWNRANGE` variable is set) lets a PAX log a post, Q, Q-Source or Q-Source Q at another region:
 
+- Optional `start` in `DOWNRANGE` (e.g. `"start": "2027-01-01"`): entries can't be dated before it, and until that day the form is locked with a note saying when downrange entries start (the name box still works, so PAX can see their list).
 - Every field is required: their F3 name (picked from the list), the date (today or earlier, never in the future), the location (region and AO) and at least one of **Posted**, **Q'd**, **Attended Q-Source** and **Q'd Q-Source** (none are ticked to start; Q'd ticks Posted along with it). An entry that's already in the sheet for that date can't be sent twice.
 - Submitting adds a row to the workout tab with the AO set to `DOWNRANGE`'s `ao` (e.g. "Downrange"), the date, the PAX, Post / Q and the DR Location, plus a second row for Q-Source (QSource / Q QSource), in the same format as every other row.
 - It then asks the PAX to email the group photo to `DOWNRANGE`'s `email`, with a button that writes the email (subject "Downrange - Name - date").
@@ -134,7 +135,7 @@ Only verified entries count, and only toward the PAX's own numbers: PAX Vault po
 
 1. In the Google Sheet: **Extensions › Apps Script**, paste `scripts/downrange.gs`, save, then **Deploy › New deployment › Web app**, Execute as **Me**, access **Anyone**. Copy the web app link.
 2. Add `drLocation` and `drVerified` to `COLUMNS` › `master` (e.g. `"drLocation": "DR Location", "drVerified": "DR Verified"`).
-3. Add the `DOWNRANGE` variable, e.g. `{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@f3sactown.com", "ao": "Downrange"}`, and run the deploy workflow.
+3. Add the `DOWNRANGE` variable, e.g. `{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@f3sactown.com", "ao": "Downrange", "start": "2027-01-01"}` (`start` is optional), and run the deploy workflow.
 
 ## Q-Source Matrix
 

@@ -21,7 +21,7 @@ const FIELD_INFO = {
 // (scripts/build.py writes them into site-config.js when the site is published).
 // If a required one is missing or wrong, every page explains what to set instead of loading data.
 const TAB_KEYS = Object.keys(FIELD_INFO);                                     // master, sites, roster, tower, previous
-const DOWNRANGE_KEYS = ["url", "email", "ao"];   // DOWNRANGE: the sheet's web app link, where photos go, and the AO name written
+const DOWNRANGE_KEYS = ["url", "email", "ao", "start"];   // DOWNRANGE: the sheet's web app link, where photos go, the AO name written, and (optional) the first date entries are taken
 const CHALLENGE_KEYS = ["name", "year", "posts", "siteVisits", "qs", "qsourceQs", "qsource", "events"];
 // Q-Source fields: FiA regions don't use Q-Source, so these are optional there and never shown
 const QSOURCE_COLS = {master: ["qsource", "qqsource"], sites: ["qsource", "qsourceOnly"]}, QSOURCE_GOALS = ["qsource", "qsourceQs"];
@@ -63,10 +63,11 @@ function configProblems(cfg){
   need("TABS", !noTabs.length, `needs ${noTabs.map(t => `"${t}"`).join(", ")}`);
   const noCols = [];
   if (cfg.downrange){
-    const d = cfg.downrange, no = DOWNRANGE_KEYS.filter(k => !d[k]);
+    const d = cfg.downrange, no = DOWNRANGE_KEYS.filter(k => k !== "start" && !d[k]);
     need("DOWNRANGE", !no.length, `needs ${no.map(k => `"${k}"`).join(", ")} (or leave DOWNRANGE out to hide the Downrange page)`);
     need("DOWNRANGE", !d.url || /^https:\/\/script\.google\.com\//.test(d.url), `"url" must be the Apps Script web app link (https://script.google.com/…/exec)`);
     need("DOWNRANGE", !d.email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email), `"email" isn't an email address`);
+    need("DOWNRANGE", !d.start || /^\d{4}-\d{2}-\d{2}$/.test(d.start), `"start" must be a date like 2027-01-01`);
   }
   const optional = (t, f) => (t === "sites" && f === "challenge" && !cfg.challenge) || (t === "roster" && f === "named") || (t === "master" && /^dr/.test(f) && !cfg.downrange) || (!usesQsource(cfg) && isQsourceCol(t, f));
   for (const t of tabs) for (const f of Object.keys(cfg.cols[t])) if (!cfg.cols[t][f] && !optional(t, f)) noCols.push(`${t}.${f}`);

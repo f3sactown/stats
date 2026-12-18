@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.60.1";
-const APP_BUILD = 106;
+const APP_VERSION = "1.61.0";
+const APP_BUILD = 107;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -25,7 +25,7 @@ const SETUP_HELP = {
   TABS: ["The sheet's tab names, as JSON", '{"master": "Master Data", "sites": "Sites", "roster": "Roster"}'],
   COLUMNS: ["The column headers on each tab, as JSON (every field below)", '{"master": {"date": "Post Date", …}, "sites": {…}, "roster": {…}}'],
   PREVIOUS_REGION: ["Optional: the Google Sheet link of the region PAX came from. A PAX's first post there is their F3versary and Joined date. Needs TABS and COLUMNS \"previous\".", "https://docs.google.com/spreadsheets/d/…/edit"],
-  DOWNRANGE: ["Optional: turns on the Downrange page, as JSON: the sheet's web app link (scripts/downrange.gs), where PAX email the photo, and the AO name written", '{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@example.com", "ao": "Downrange"}'],
+  DOWNRANGE: ["Optional: turns on the Downrange page, as JSON: the sheet's web app link (scripts/downrange.gs), where PAX email the photo, the AO name written, and optionally the first date entries are taken (start)", '{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@example.com", "ao": "Downrange", "start": "2027-01-01"}'],
   CHALLENGE: ["Optional: the yearly challenge's name and goals, as JSON. Leave it out to hide the challenge.", '{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}']
 };
 function showSetup(){

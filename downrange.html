@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="106">
+<meta name="stats-build" content="107">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>Downrange</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=106"></script>
+<script src="palette.js?v=107"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=106">
-<link rel="stylesheet" href="palettes.css?v=106">
-<link rel="stylesheet" href="charts.css?v=106">
+<link rel="stylesheet" href="site.css?v=107">
+<link rel="stylesheet" href="palettes.css?v=107">
+<link rel="stylesheet" href="charts.css?v=107">
 <style>
 /* Downrange: log a post, Q or Q-Source at another region */
 .drf{display:grid;gap:14px;max-width:560px}
@@ -51,6 +51,8 @@
 .dr-msg.ok{border:1px solid var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
 .dr-msg.bad{border:1px solid var(--bad);color:var(--bad)}
 .dr-mail{text-decoration:none}
+.dr-soon{margin:0 0 14px;padding:10px 12px;border:1px solid var(--h4);border-radius:8px;background:color-mix(in srgb,var(--h4) 14%,transparent);font-size:14px;max-width:560px;box-sizing:border-box}
+.dr-soon b{color:var(--ink)}
 </style>
 </head>
 <body data-page="downrange" data-title="Downrange">
@@ -73,6 +75,7 @@
   <section class="panel needs-dr">
     <h2>Log a downrange workout<span data-info="form" data-what="Log a downrange workout"></span></h2>
     <p class="sub">It's downrange when you post at an official workout in another region. Every field is required.</p>
+    <p class="dr-soon" id="drSoon" hidden></p>
     <form class="drf" id="drForm" novalidate autocomplete="off">
       <label class="f">Your F3 name
         <input type="search" id="drPax" list="paxList" placeholder="Search your F3 name…" required>
@@ -80,7 +83,7 @@
       </label>
       <label class="f">Date
         <input type="date" id="drDate" required>
-        <small>Today or earlier.</small>
+        <small id="drDateHint">Today or earlier.</small>
       </label>
       <label class="f">Location
         <input type="text" id="drLoc" maxlength="120" placeholder="Region and AO, e.g. F3 Delta · The Grid" required>
@@ -104,10 +107,10 @@
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=106"></script>
-<script src="config.js?v=106"></script>
-<script src="data.js?v=106"></script>
-<script src="site.js?v=106"></script>
-<script src="downrange.js?v=106"></script>
+<script src="site-config.js?v=107"></script>
+<script src="config.js?v=107"></script>
+<script src="data.js?v=107"></script>
+<script src="site.js?v=107"></script>
+<script src="downrange.js?v=107"></script>
 </body>
 </html>
