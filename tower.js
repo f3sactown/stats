@@ -63,3 +63,46 @@ function towerCanFinish(r, sites, from){
   const qsLeft = qsDays.size ? [...qsDays].reduce((s,d) => s + left[d], 0) : total;
   return Math.max(G.qsource - r.qsource, G.qsourceQs - r.qsourceQs) <= qsLeft;
 }
+
+// The standings infographic, shared by the Gloom Report and the Challenge page: one row per PAX with Tower %
+// and a chip per goal. Lists only PAX who finished or can still finish; "Show all PAX" adds the rest.
+// The page has #twTitle, #twSub, #twSum, #twList and #twMore. rows: [{name, ...towerProgress()}];
+// workouts: the challenge's workouts (for the newest date in the sheet); opts.pick(name) picks a PAX on this
+// page (Challenge page), otherwise names open the Challenge page; opts.who highlights that PAX.
+const TW_ROWS = 15, TW = {all: false, rest: false, rows: [], opts: {}, bound: false};
+function towerBoard(rows, workouts, opts = {}){
+  const G = CONFIG.tower, $ = id => document.getElementById(id), fmt = n => n.toLocaleString("en-US"), esc = escHTML;
+  rows = rows.filter(r => !isDownrangeName(r.name) && !/\(\s*2\.0\s*\)/.test(r.name))
+    .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
+  // the days left start the day after the newest workout in the sheet (downrange entries left out)
+  const from = workouts.reduce((m,w) => w.dr ? m : Math.max(m, Date.UTC(w.y, w.m-1, w.d) / 864e5), 0) + 1;
+  rows.forEach((r,i) => { r.rank = i + 1; r.can = towerCanFinish(r, SITES, from) });
+  TW.rows = rows; TW.opts = opts; TW.workouts = workouts;
+  const out = rows.filter(r => !r.can).length, list = TW.rest ? rows : rows.filter(r => r.can);
+  const done = rows.filter(r => r.pct >= 100).length, missing = [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
+  $("twTitle").textContent = opts.pick ? "Who can still finish" : `${challengeName()} ${G.year}`;
+  $("twSub").textContent = `${towerRuleText(SITES)}. Showing those who have finished or can still finish in the days left; most complete first. `
+    + (opts.pick ? "Tap a name to see their progress above." : "Tap a name for their full progress on the Challenge page. Not affected by the date range.")
+    + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
+  const avg = rows.length ? rows.reduce((s,r) => s + r.pct, 0)/rows.length : 0;
+  $("twSum").innerHTML = rows.length ? [`<span><b>${fmt(rows.length)}</b> PAX taking part</span>`, `<span><b>${done}</b> complete</span>`, `<span><b>${rows.filter(r => r.can && r.pct < 100).length}</b> can still finish</span>`, `<span><b>${rows.filter(r => r.pct >= 75).length}</b> at 75%+</span>`, `<span>average <b>${Math.floor(avg)}%</b></span>`].join("")
+    + (out ? `<label class="chk tw-rest"><input type="checkbox" id="twRest"${TW.rest ? " checked" : ""}>Show all PAX</label>` : "") : "";
+  const shown = TW.all ? list : list.slice(0, TW_ROWS);
+  const link = n => opts.pick ? `<button type="button" class="namebtn" data-pax="${esc(n)}">${esc(n)}</button>` : `<a class="namebtn" href="challenge.html#${new URLSearchParams({pax:n})}">${esc(n)}</a>`;
+  const SHORT = {"Posts":"Posts", "Qs":"Qs", "Q Source":"Q Source", "Q Source Qs":"QS Qs", "1st F events":"1st F"};
+  $("twList").innerHTML = shown.map(r => `<li class="tw${r.pct >= 100 ? " done" : ""}${r.can ? "" : " out"}${r.name === opts.who ? " me" : ""}" data-pax="${esc(r.name)}"><span class="rank">${r.rank}.</span><span class="who">${link(r.name)}${r.can ? "" : ` <span class="tw-out">Out of time</span>`}</span>
+      <span class="pct" data-tip="${esc(r.name)}\n${r.parts.map(x => `${x.label}: ${fmt(x.value)} of ${fmt(x.goal)}`).join("\n")}">${`<span class="pbar"><i style="width:${Math.min(100, r.pct)}%"></i></span>`}<b>${Math.floor(r.pct)}%</b></span>
+      <span class="goals">${r.parts.map(x => `<span class="g${x.ratio >= 1 ? " ok" : ""}" style="--p:${Math.round(x.ratio*100)}%">${SHORT[x.label] || "Sites"} <b>${fmt(x.value)}/${fmt(x.goal)}</b></span>`).join("")}</span></li>`).join("")
+    || `<li class="tw"><span></span><span class="empty">${rows.length ? "No one can finish in the time left. Tick “Show all PAX” to see everyone." : `No posts in ${G.year} yet.`}</span></li>`;
+  $("twMore").hidden = list.length <= TW_ROWS;
+  $("twMore").textContent = TW.all ? `Show the top ${TW_ROWS}` : `Show all ${fmt(list.length)} PAX`;
+  if (TW.bound) return; TW.bound = true;
+  const redraw = () => towerBoard(TW.rows, TW.workouts, TW.opts);
+  $("twMore").addEventListener("click", () => { TW.all = !TW.all; redraw() });
+  $("twSum").addEventListener("change", e => { if (e.target.id === "twRest"){ TW.rest = e.target.checked; redraw() } });
+  // Tapping anywhere on a PAX's row picks them (or opens the Challenge page with them picked)
+  $("twList").addEventListener("click", e => { const li = e.target.closest("li[data-pax]"); if (!li || e.target.closest("a, button, .info")) return;
+    if (TW.opts.pick) TW.opts.pick(li.dataset.pax); else location.href = "challenge.html#" + new URLSearchParams({pax: li.dataset.pax}) });
+}
+// Info tip text for the standings
+const towerBoardInfo = () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Only PAX who have finished or can still finish are listed ("Show all PAX" adds the rest). "Can still finish" means it fits in the days left after the newest workout in the sheet: one workout a day, each challenge site on its Day, Q-Source on the days a Q-Source site meets; 1st F events can't be foreseen, so they don't count against anyone. Downrange PAX and 2.0s are left out.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","day","challenge","qsource","qsourceOnly"])}; ${colsUsed("tower",["name","events"])} + event columns`;

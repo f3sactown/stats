@@ -73,7 +73,7 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
 - Sortable AO table.
 - Leaderboards: most posts, most Qs and longest streaks in the range (a Days / Weeks toggle, remembered in the browser; daily streaks count consecutive region workout days); tap a name to open that PAX in the PAX Vault.
-- **Tower Challenge** standings for the challenge year, most complete first, listing only PAX who have finished or can still finish in the days left (one workout a day after the newest one in the sheet, each challenge site on its Day, Q-Source on the days a Q-Source site meets; 1st F events don't rule anyone out). A "Show the N who can't finish" checkbox adds the rest, dimmed and tagged "Out of time". Each row has Tower % with a bar, and a chip per goal (posts, sites, Qs, Q Source, Q Source Qs, 1st F events) that fills with progress and ticks when met. Goals wrap under the name, so nothing scrolls sideways on a phone. Top 15, then "Show all". Same maths as the PAX Vault (`tower.js`); downrange PAX and 2.0s are left out.
+- **Tower Challenge** standings for the challenge year, most complete first, listing only PAX who have finished or can still finish in the days left (one workout a day after the newest one in the sheet, each challenge site on its Day, Q-Source on the days a Q-Source site meets; 1st F events don't rule anyone out). A "Show all PAX" checkbox adds the rest, dimmed and tagged "Out of time". Each row has Tower % with a bar, and a chip per goal (posts, sites, Qs, Q Source, Q Source Qs, 1st F events) that fills with progress and ticks when met. Goals wrap under the name, so nothing scrolls sideways on a phone. Top 15, then "Show all". Same maths as the PAX Vault (`tower.js`); downrange PAX and 2.0s are left out.
 - FNG's (PAX marked as an FNG on a post in the period) and "Kotters": regulars with 10+ posts whose last post was 3–26 weeks ago.
 
 Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-90`, `#this-year`, `#last-year`, `#all`, or an exact range like `#2026-01-01_2026-03-31`. Totals compare against the matching earlier period: the same days last month or last year for the calendar presets, otherwise the same number of days just before.
@@ -116,6 +116,7 @@ Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `
 - **Challenge sites:** a tile per site (with its day and city) showing visits out of the number needed; tap one for each visit.
 - **Posts by month** against the even pace for the posts goal, and the **1st F events** with the ones they attended ticked.
 - **Standings:** everyone who has posted in the challenge year, most complete first (downrange PAX and 2.0s left out); tap a name to see their progress.
+- **Who can still finish** (at the bottom): the same standings graphic as the Gloom Report (Tower % bar and a chip per goal), listing only PAX who have finished or can still finish, with a "Show all PAX" checkbox; the picked PAX is highlighted and tapping a row picks that PAX.
 
 Link straight to a PAX with `challenge.html#pax=Name`. Tapping a PAX's row in the Gloom Report's Tower Challenge standings opens here too.
 

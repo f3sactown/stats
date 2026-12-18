@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.63.0 (build 109) - 2026-12-18
+
+- Tower Challenge standings: the checkbox now reads "Show all PAX".
+- Challenge page: the Gloom Report's standings graphic (who has finished or can still finish, with "Show all PAX") is now at the bottom too, titled "Who can still finish". The picked PAX is highlighted, and tapping a row picks that PAX. The graphic's code and styles are now shared (tower.js, charts.css).
+
 ## v1.62.0 (build 108) - 2026-12-18
 
 - Gloom Report › Tower Challenge: lists only PAX who have finished or can still finish in the days left in the challenge year (one workout a day, each challenge site on its Day, Q-Source on Q-Source days; 1st F events don't rule anyone out). A "Show the N who can't finish" checkbox adds the rest, dimmed and tagged "Out of time"; ranks stay the same either way. The summary adds "can still finish".
