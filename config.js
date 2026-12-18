@@ -31,7 +31,7 @@ const str = v => typeof v === "string" ? v.trim() : "";
 // The settings in a fixed shape (empty where not set), so the pages never trip over a missing field
 function normalizeConfig(raw){
   raw = raw && typeof raw === "object" ? raw : {};
-  const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), logoSource: str(raw.logoSource), sheet: str(raw.sheet), app: str(raw.app), previous: str(raw.previous),
+  const cfg = {org: str(raw.org), region: str(raw.region), website: str(raw.website), logo: str(raw.logo), logoSource: str(raw.logoSource), logoLight: str(raw.logoLight), logoLightSource: str(raw.logoLightSource), sheet: str(raw.sheet), app: str(raw.app), previous: str(raw.previous),
     downrange: raw.downrange && typeof raw.downrange === "object" ? Object.fromEntries(DOWNRANGE_KEYS.map(k => [k, str(raw.downrange[k])])) : null,
     tabs: {}, cols: {}, challenge: !!(raw.tower && typeof raw.tower === "object"), tower: {}, problems: Array.isArray(raw.problems) ? raw.problems : []};
   for (const t of TAB_KEYS){
@@ -53,7 +53,7 @@ function configProblems(cfg){
   need("ORG", cfg.org, "missing");
   need("ORG", !cfg.org || cfg.org === "F3" || cfg.org === "FiA", "must be F3 or FiA");
   need("REGION", cfg.region, "missing");
-  need("LOGO_URL", cfg.logo, "missing");
+  need("LOGO_URL", cfg.logo || cfg.problems.some(p => p.name === "LIGHT_THEME_LOGO"), "missing (set LOGO_URL, LIGHT_THEME_LOGO or both)");
   need("WEBSITE", cfg.website, "missing");
   need("APP_NAME", cfg.app, "missing");
   need("PREVIOUS_REGION", !cfg.previous || sheetIdOf(cfg.previous), "isn't a Google Sheet link or ID");

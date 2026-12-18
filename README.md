@@ -237,6 +237,7 @@ No code changes needed. Everything region-specific comes from **repository varia
    | `ORG` | `F3` or `FiA`. FiA regions don't use Q-Source, so nothing Q-Source shows: no Q-Source Matrix (no tab; its address goes to the Gloom Report), no Q Source card, list, calendar dots or leaderboard tab on the PAX Vault, no Q-Source challenge goals, and no mention in notes or explanations. The Q-Source columns and the `qsource` / `qsourceQs` challenge goals are optional for FiA | `F3` |
    | `REGION` | Region name, without F3 / FiA | `SacTown` |
    | `LOGO_URL` | Logo image: a full `https://` link, or an image file in the repo (e.g. `logos/my-logo.png`). The build makes the page logo, favicon and home-screen app icons from it. | `https://…/logo.png` |
+   | `LIGHT_THEME_LOGO` | Optional. The logo shown in light mode, set the same way as `LOGO_URL`; `LOGO_URL` then shows in dark mode. With only one of the two set, it's used everywhere (light and dark mode, icons and link previews). The favicon, app icons and link previews always use `LOGO_URL` when it's set. | `logos/my-logo-light.png` |
    | `WEBSITE` | Where the logo links to | `https://example.com/` |
    | `APP_NAME` | Name under the home-screen icon | `Stats` |
    | `TABS` | Every tab name, as JSON: `master`, `sites`, `roster` (and `tower` with `CHALLENGE`, `previous` with `PREVIOUS_REGION`) | `{"master": "Master Data", "sites": "Sites", "roster": "Roster", "tower": "Tower Data"}` |

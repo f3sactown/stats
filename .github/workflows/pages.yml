@@ -37,6 +37,7 @@ jobs:
           ORG: ${{ vars.ORG }}
           REGION: ${{ vars.REGION }}
           LOGO_URL: ${{ vars.LOGO_URL }}
+          LIGHT_THEME_LOGO: ${{ vars.LIGHT_THEME_LOGO }}
           WEBSITE: ${{ vars.WEBSITE }}
           APP_NAME: ${{ vars.APP_NAME }}
           TABS: ${{ vars.TABS }}

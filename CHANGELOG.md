@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.60.0 (build 105) - 2026-12-18
+
+- New optional variable **LIGHT_THEME_LOGO**: the logo shown in light mode (the page header and the Settings preview), switching with the theme. `LOGO_URL` shows in dark mode and stays the source for the favicon, app icons and link previews. With only one of the two set, it's used everywhere, so `LOGO_URL` is no longer required when `LIGHT_THEME_LOGO` is set.
+
 ## v1.59.3 (build 104) - 2026-12-17
 
 - A PAX who joined F3 before their FNG post here (their Date Named, or a post in the previous region, is earlier) isn't treated as an FNG here: their FNG mark is ignored for that PAX only. The PAX Vault drops their "FNG at" tile, and they're left out of the FNG counts and lists on the Gloom Report and Site Query.
