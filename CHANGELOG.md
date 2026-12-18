@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.62.0 (build 108) - 2026-12-18
+
+- Gloom Report › Tower Challenge: lists only PAX who have finished or can still finish in the days left in the challenge year (one workout a day, each challenge site on its Day, Q-Source on Q-Source days; 1st F events don't rule anyone out). A "Show the N who can't finish" checkbox adds the rest, dimmed and tagged "Out of time"; ranks stay the same either way. The summary adds "can still finish".
+
 ## v1.61.0 (build 107) - 2026-12-18
 
 - Downrange: new optional `start` date in the `DOWNRANGE` variable (e.g. `"start": "2027-01-01"`). Before that day the form shows "Downrange entries start Fri Jan 1, 2027" and nothing can be added; after it, entries dated before the start are refused.

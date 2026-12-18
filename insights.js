@@ -13,7 +13,7 @@ const MS_EVERY = 100, MS_NEAR = 15, MS_ACTIVE_DAYS = 30;   // post milestones ev
 
 let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), PREV = previousFromCache(), FIRST = new Map();
 let FIRSTQ = new Map(), LASTVIEW = null;   // first Q on record per PAX (VQs); what the cards last showed (detail view)
-let DRC = {w: [], qs: []}, QSOURCE = null, TOWER = towerFromCache(), twAll = false;
+let DRC = {w: [], qs: []}, QSOURCE = null, TOWER = towerFromCache(), twAll = false, twRest = false;   // twRest: also list PAX who can no longer finish
 let CUR = null;   // current date range {k,label,a,b,pa,pb,prior}; a/b are day numbers
 const aoSort = {key:"avg",dir:-1};
 
@@ -305,20 +305,26 @@ function towerBoard(){
   const rows = [...byPax].filter(([p]) => !isDownrangeName(p) && !/\(\s*2\.0\s*\)/.test(p))
     .map(([p, ws]) => ({name:p, ...towerProgress(p, ws, qsrc, SITES, TOWER)}))
     .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
+  // the days left start the day after the newest workout in the sheet
+  const from = WORKOUTS.reduce((m,w) => Math.max(m, Date.UTC(w.y, w.m-1, w.d) / 864e5), 0) + 1;
+  rows.forEach((r,i) => { r.rank = i + 1; r.can = towerCanFinish(r, SITES, from) });
+  const out = rows.filter(r => !r.can).length, list = twRest ? rows : rows.filter(r => r.can);
   const done = rows.filter(r => r.pct >= 100).length, missing = [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
   $("twTitle").textContent = `${challengeName()} ${G.year}`;
-  $("twSub").textContent = `${towerRuleText(SITES)}. Most complete first; tap a name for their full progress on the Challenge page. Not affected by the date range.` + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
+  $("twSub").textContent = `${towerRuleText(SITES)}. Showing those who have finished or can still finish in the days left; most complete first. Tap a name for their full progress on the Challenge page. Not affected by the date range.` + (missing.length ? ` Not available yet: ${missing.join("; ")}.` : "");
   const avg = rows.length ? rows.reduce((s,r) => s + r.pct, 0)/rows.length : 0;
-  $("twSum").innerHTML = rows.length ? [`<span><b>${fmt(rows.length)}</b> PAX in the running</span>`, `<span><b>${done}</b> complete</span>`, `<span><b>${rows.filter(r => r.pct >= 75).length}</b> at 75%+</span>`, `<span>average <b>${Math.floor(avg)}%</b></span>`].join("") : "";
-  const shown = twAll ? rows : rows.slice(0, TW_ROWS);
+  $("twSum").innerHTML = rows.length ? [`<span><b>${fmt(rows.length)}</b> PAX taking part</span>`, `<span><b>${done}</b> complete</span>`, `<span><b>${rows.filter(r => r.can && r.pct < 100).length}</b> can still finish</span>`, `<span><b>${rows.filter(r => r.pct >= 75).length}</b> at 75%+</span>`, `<span>average <b>${Math.floor(avg)}%</b></span>`].join("")
+    + (out ? `<label class="chk tw-rest"><input type="checkbox" id="twRest"${twRest ? " checked" : ""}>Show the ${fmt(out)} who can't finish</label>` : "") : "";
+  if ($("twRest")) $("twRest").addEventListener("change", e => { twRest = e.target.checked; towerBoard() });
+  const shown = twAll ? list : list.slice(0, TW_ROWS);
   const link = n => `<a class="namebtn" href="challenge.html#${new URLSearchParams({pax:n})}">${esc(n)}</a>`;
   const SHORT = {"Posts":"Posts", "Qs":"Qs", "Q Source":"Q Source", "Q Source Qs":"QS Qs", "1st F events":"1st F"};
-  $("twList").innerHTML = shown.map((r,i) => `<li class="tw${r.pct >= 100 ? " done" : ""}" data-pax="${esc(r.name)}"><span class="rank">${i+1}.</span><span class="who">${link(r.name)}</span>
+  $("twList").innerHTML = shown.map((r,i) => `<li class="tw${r.pct >= 100 ? " done" : ""}${r.can ? "" : " out"}" data-pax="${esc(r.name)}"><span class="rank">${r.rank}.</span><span class="who">${link(r.name)}${r.can ? "" : ` <span class="tw-out">Out of time</span>`}</span>
       <span class="pct" data-tip="${esc(r.name)}\n${r.parts.map(x => `${x.label}: ${fmt(x.value)} of ${fmt(x.goal)}`).join("\n")}">${`<span class="pbar"><i style="width:${Math.min(100, r.pct)}%"></i></span>`}<b>${Math.floor(r.pct)}%</b></span>
       <span class="goals">${r.parts.map(x => `<span class="g${x.ratio >= 1 ? " ok" : ""}" style="--p:${Math.round(x.ratio*100)}%">${SHORT[x.label] || "Sites"} <b>${fmt(x.value)}/${fmt(x.goal)}</b></span>`).join("")}</span></li>`).join("")
-    || `<li class="tw"><span></span><span class="empty">No posts in ${G.year} yet.</span></li>`;
-  $("twMore").hidden = rows.length <= TW_ROWS;
-  $("twMore").textContent = twAll ? `Show the top ${TW_ROWS}` : `Show all ${fmt(rows.length)} PAX`;
+    || `<li class="tw"><span></span><span class="empty">${rows.length ? `No one can finish in the time left. Tick “Show the ${fmt(out)} who can't finish” to see everyone.` : `No posts in ${G.year} yet.`}</span></li>`;
+  $("twMore").hidden = list.length <= TW_ROWS;
+  $("twMore").textContent = twAll ? `Show the top ${TW_ROWS}` : `Show all ${fmt(list.length)} PAX`;
 }
 $("twMore").addEventListener("click", () => { twAll = !twAll; towerBoard() });
 // Tapping anywhere on a PAX's row opens the Challenge page with them picked
@@ -424,7 +430,7 @@ const PANEL_INFO = {
   bPosts: () => `PAX with the most posts in the range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
   bQs: () => `PAX who Q'd the most workouts in the range (co-Qs count for each).\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,
   bStreak: () => (STREAK_UNIT === "days" ? `Longest run of consecutive region workout days with a post, within the range. Days with no workout anywhere in the region don't break it (as Daily Streak on the PAX Vault).` : `Most consecutive Monday–Sunday weeks with at least one post, within the range.`) + ` Switch with Days / Weeks.\nData: ${colsUsed("master",["date","pax","post"])}`,
-  tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
+  tower: () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Only PAX who have finished or can still finish are listed (tick the box to see the rest). "Can still finish" means it fits in the days left after the newest workout in the sheet: one workout a day, each challenge site on its Day, Q-Source on the days a Q-Source site meets; 1st F events can't be foreseen, so they don't count against anyone. Same numbers as the PAX Vault's Tower Challenge table; downrange PAX and 2.0s are left out. Goals are set in site-config.js.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
   newpax: () => `PAX marked as an FNG on a post in the range (${CONFIG.cols.master.fng} = 1), newest first, with the AO and date.\nData: ${colsUsed("master",["date","ao","pax","post","fng"])}`,
   milestones: () => `Reached: the post that took a PAX to ${MS_EVERY}, ${MS_EVERY*2}, ${MS_EVERY*3}… posts (all posts on record count), when that post is in the range.\nAlmost there: PAX who posted in the last ${MS_ACTIVE_DAYS} days and are ${MS_NEAR} or fewer posts from their next one. Not affected by the date range. The weeks guess uses their posts over the last 8 weeks.\nDownrange PAX are left out.\nData: ${colsUsed("master",["date","ao","pax","post"])}`,
   qkotter: () => `PAX with at least one Q whose last Q was ${QK_FROM} to ${QK_TO} days ago, counted to today, with all-time posts and Qs and their last post. The same list as the PAX Vault's Q Kotter leaderboard; downrange PAX and 2.0s are left out. Not affected by the date range. Tap a name to open them in the PAX Vault.\nData: ${colsUsed("master",["date","ao","pax","post","q"])}`,

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="107">
+<meta name="stats-build" content="108">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,18 +18,22 @@
 <title>Gloom Report</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=107"></script>
+<script src="palette.js?v=108"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=107">
-<link rel="stylesheet" href="palettes.css?v=107">
-<link rel="stylesheet" href="charts.css?v=107">
+<link rel="stylesheet" href="site.css?v=108">
+<link rel="stylesheet" href="palettes.css?v=108">
+<link rel="stylesheet" href="charts.css?v=108">
 <style>
 /* Gloom Report: KPI tiles, charts and leaderboards for a chosen period */
 /* Tower Challenge standings: one row per PAX, goals wrap underneath (no sideways scrolling) */
 .tw-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
 .tw-sum b{color:var(--ink);font-weight:600}
+.tw-rest{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--ink)}
+.tw-rest input{width:16px;height:16px;accent-color:var(--h4);margin:0;cursor:pointer}
+.tw.out .pct,.tw.out .goals{opacity:.55}
+.tw-out{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .tw-list{list-style:none;margin:0;padding:0;display:grid}
 .tw{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(110px,34%);align-items:center;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
 .tw:first-child{border-top:0}
@@ -151,12 +155,12 @@
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=107"></script>
-<script src="config.js?v=107"></script>
-<script src="data.js?v=107"></script>
-<script src="site.js?v=107"></script>
-<script src="picker.js?v=107"></script>
-<script src="tower.js?v=107"></script>
-<script src="insights.js?v=107"></script>
+<script src="site-config.js?v=108"></script>
+<script src="config.js?v=108"></script>
+<script src="data.js?v=108"></script>
+<script src="site.js?v=108"></script>
+<script src="picker.js?v=108"></script>
+<script src="tower.js?v=108"></script>
+<script src="insights.js?v=108"></script>
 </body>
 </html>
