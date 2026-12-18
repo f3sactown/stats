@@ -214,6 +214,7 @@ const INFO = {
   sites: () => `Challenge sites are AOs with Challenge = Y on the ${CONFIG.tabs.sites} tab (with no Challenge column, every active site). Each needs ${G.siteVisits} visits in ${G.year}.\nData: ${W(["date","ao","pax","post"])}; ${colsUsed("sites", ["ao","day","city","challenge","retired","qsourceOnly"])}`,
   events: () => `1st F events from the ${CONFIG.tabs.tower} tab: a Y under an event means the PAX attended.\nData: ${colsUsed("tower", ["name","events"])} + event columns`,
   months: () => `Posts each month of ${G.year}, against the even pace needed for ${fmt(G.posts)} posts.\nData: ${W(["date","pax","post","q"])}`,
+  tower: towerBoardInfo,
   stand: () => `${challengePctLabel()} = everything done (each goal capped at its target) ÷ everything required. Ties go to more posts.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites", ["ao","challenge"])}; ${colsUsed("tower", ["name","events"])} + event columns`
 };
 function drawInfo(){ document.querySelectorAll("[data-info]").forEach(el => el.innerHTML = infoTip(INFO[el.dataset.info](), el.dataset.what)) }
@@ -224,7 +225,7 @@ function render(){
   $("noChallenge").hidden = HAS_CHALLENGE;
   document.querySelectorAll(".needs-data").forEach(el => el.hidden = !has);
   if (!has) return;
-  rules(); standings();
+  rules(); standings(); towerBoard(ROWS, WORKOUTS, {pick: choose, who: WHO});
   $("me").hidden = !WHO; $("pickHint").hidden = !!WHO;
   if (WHO) profile();
 }

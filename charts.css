@@ -158,3 +158,29 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .stat[data-k]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ms-h{font-family:var(--display);font-size:20px;margin:0 0 2px}
 .ms-n{font-family:var(--display);font-size:17px;color:var(--h4);margin-left:4px}
+
+/* Tower Challenge standings (Gloom Report and Challenge page, tower.js towerBoard) */
+.tw-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.tw-sum b{color:var(--ink);font-weight:600}
+.tw-rest{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--ink)}
+.tw-rest input{width:16px;height:16px;accent-color:var(--h4);margin:0;cursor:pointer}
+.tw.out .pct,.tw.out .goals{opacity:.55}
+.tw-out{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.tw-list{list-style:none;margin:0;padding:0;display:grid}
+.tw{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(110px,34%);align-items:center;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.tw:first-child{border-top:0}
+.tw[data-pax]{cursor:pointer}
+.tw[data-pax]:hover{background:var(--row-hover)}
+.tw.me{background:color-mix(in srgb,var(--h4) 14%,transparent);box-shadow:inset 3px 0 0 var(--h4)}
+.tw .rank{min-width:0}
+.tw .who{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw .pct{display:flex;align-items:center;gap:8px}
+.tw .pct .pbar{flex:1;min-width:40px;height:12px;border-radius:6px}
+.tw .pct b{font:700 20px var(--display);min-width:2.6em;text-align:right}
+.tw.done .pct .pbar i{background:var(--good)}
+.tw .goals{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:4px}
+.tw .g{font-size:12px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;background:linear-gradient(90deg,color-mix(in srgb,var(--h4) 22%,transparent) var(--p),transparent var(--p))}
+.tw .g b{font:500 11px var(--mono);color:var(--ink)}
+.tw .g.ok{border-color:var(--good);color:var(--ink);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.tw .g.ok::before{content:"✓ ";color:var(--good);font-weight:700}
+@media (max-width:600px){.tw{grid-template-columns:2em minmax(0,1fr) 42%}.tw .goals{grid-column:1 / -1}}
