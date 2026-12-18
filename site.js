@@ -1,7 +1,7 @@
 // Shared by every page: version number, page tabs, branding from config.js,
 // footer with the Light / Dark / System switch, and hover / tap tooltips.
-const APP_VERSION = "1.59.3";
-const APP_BUILD = 104;
+const APP_VERSION = "1.60.0";
+const APP_BUILD = 105;
 
 const escHTML = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pageTitle = s => `${s} · ${BRAND}`;
@@ -18,7 +18,8 @@ const SETUP_HELP = {
   SHEET: ["The Google Sheet link (or its ID), shared as Anyone with the link → Viewer", "https://docs.google.com/spreadsheets/d/…/edit"],
   ORG: ["F3 or FiA", "F3"],
   REGION: ["The region name, without F3 or FiA", "SacTown"],
-  LOGO_URL: ["The region logo: a full https:// link, or an image file in the repository", "https://example.com/logo.png"],
+  LOGO_URL: ["The region logo (dark mode, app icons and link previews): a full https:// link, or an image file in the repository. LIGHT_THEME_LOGO alone is enough too", "https://example.com/logo.png"],
+  LIGHT_THEME_LOGO: ["Optional: the logo for light mode, like LOGO_URL. With only one of the two set, it's used everywhere", "https://example.com/logo-light.png"],
   WEBSITE: ["Where the logo links to", "https://example.com/"],
   APP_NAME: ["The name under the home-screen icon", "Stats"],
   TABS: ["The sheet's tab names, as JSON", '{"master": "Master Data", "sites": "Sites", "roster": "Roster"}'],
@@ -52,6 +53,12 @@ function showSetup(){
 // ---- Launch animation: plays when the app is opened from its home-screen icon (installed app or
 // shortcut; the head script decides) and again when it comes back after 10+ minutes away. Not when
 // moving between pages inside the app. Add ?splash to any page to preview it.
+// The logo for the current theme: LIGHT_THEME_LOGO in light mode when set, otherwise LOGO_URL (or whichever one is set)
+function isLightTheme(){
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "light" : !matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function themeLogo(){ return (isLightTheme() && CONFIG.logoLight) || CONFIG.logo }
 // The logo springs in on black, a ring in the theme's accent colour draws around it, the name rises,
 // then it zooms into the app. Any region's logo fits: see fitSplashLogo.
 // A stand-in logo (the org's initials in a ring) for when the configured logo can't be loaded
@@ -150,8 +157,12 @@ function fitSplashLogo(img, stage){
     const img = a.querySelector("img"); if (!img) return;
     img.alt = `${BRAND} logo`;
     img.onerror = () => { img.onerror = null; img.src = fallbackLogo() };   // never another region's logo
-    img.src = CONFIG.logo || fallbackLogo();
+    img.src = themeLogo() || fallbackLogo();
   });
+  // Light mode shows LIGHT_THEME_LOGO when it's set: follow the theme switch and the system setting
+  const swapLogos = () => document.querySelectorAll(".brand img").forEach(img => { const u = themeLogo(); if (u && !img.src.endsWith(u)) img.src = u });
+  new MutationObserver(swapLogos).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+  try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", swapLogos) } catch(e) {}
   if (document.body.dataset.title) document.title = pageTitle(document.body.dataset.title);
 
   // ---- Share: a link to this page exactly as shown (range, comparison, PAX, AO… are all in the address)

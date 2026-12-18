@@ -57,6 +57,7 @@ function regionSettings(){
     ["REGION", e(c.region) || none],
     ["WEBSITE", link(c.website)],
     ["LOGO_URL", c.logoSource ? (/^https?:\/\//.test(c.logoSource) ? link(c.logoSource) : e(c.logoSource)) : none],
+    ["LIGHT_THEME_LOGO", c.logoLightSource ? (/^https?:\/\//.test(c.logoLightSource) ? link(c.logoLightSource) : e(c.logoLightSource)) : `<span class="muted">Not set, so ${c.logoSource ? "LOGO_URL" : "the logo"} shows in light mode too.</span>`],
     ["APP_NAME", e(c.app) || none],
     ["SHEET", link(c.sheet)],
     ["TABS", map(Object.fromEntries(tabs.map(t => [t, c.tabs[t]])))],
@@ -69,6 +70,6 @@ function regionSettings(){
   $("brandPrev").textContent = BRAND || "Not set up yet";
   $("appPrev").textContent = c.app ? `App name: ${c.app}` : "";
   $("logoPrev").onerror = () => { $("logoPrev").onerror = null; $("logoPrev").src = fallbackLogo() };
-  $("logoPrev").src = c.logo || fallbackLogo();
+  $("logoPrev").src = themeLogo() || fallbackLogo();
 }
 regionSettings();

@@ -8,7 +8,9 @@ There are no defaults: everything comes from these variables.
   SHEET      Google Sheet link or ID (shared as "Anyone with the link")
   ORG        F3 or FiA
   REGION     region name without F3 / FiA, e.g. SacTown
-  LOGO_URL   logo image: a full https:// link or an image file in this repo (e.g. logos/my-logo.png)
+  LOGO_URL   logo image: a full https:// link or an image file in this repo (e.g. logos/my-logo.png).
+             Shown in dark mode, and used for the app icons and link previews.
+             (Either LOGO_URL or LIGHT_THEME_LOGO is enough: with only one, it's used everywhere.)
   WEBSITE    where the logo links to
   APP_NAME   name under the home-screen icon, e.g. Stats
   TABS       JSON: every tab name, e.g. {"master": "Master Data", "sites": "Sites", "roster": "Roster"}
@@ -16,6 +18,7 @@ There are no defaults: everything comes from these variables.
   COLUMNS    JSON: every column header by tab, e.g. {"master": {"date": "Post Date", ...}, ...}
 
   Optional
+  LIGHT_THEME_LOGO  the logo to show in light mode, like LOGO_URL. Without it, LOGO_URL shows in both.
   CHALLENGE  JSON: the yearly challenge's name and every goal, e.g. {"name": "Tower Challenge", "year": 2026,
              "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}.
              Without it, the challenge sections are hidden.
@@ -134,26 +137,44 @@ def copy_site():
 
 
 # ---- Icons from the logo ------------------------------------------------------
-def fetch_logo(src):
+def fetch_logo(src, var="LOGO_URL"):
     if re.match(r"https?://", src):
         req = urllib.request.Request(src, headers={"User-Agent": "stats-site-build"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.read()
         except Exception as e:
-            return problem("LOGO_URL", f"couldn't be downloaded ({e})")
+            return problem(var, f"couldn't be downloaded ({e})")
     p = (ROOT / src).resolve()
     if ROOT not in p.parents or not p.is_file():
-        return problem("LOGO_URL", f"no file {src} in the repository (use a full https:// link or a path like logos/my-logo.png)")
+        return problem(var, f"no file {src} in the repository (use a full https:// link or a path like logos/my-logo.png)")
     return p.read_bytes()
 
 
-def make_icons(data):
+def light_logo(data):
+    """icons/logo-light.png: the light-mode logo for the page header (trimmed, up to 192 px, see-through kept)."""
     from PIL import Image
     try:
         logo = Image.open(io.BytesIO(data)).convert("RGBA")
     except Exception as e:
-        return problem("LOGO_URL", f"isn't an image that can be read ({e})")
+        return problem("LIGHT_THEME_LOGO", f"isn't an image that can be read ({e})")
+    bbox = logo.getchannel("A").getbbox()
+    if bbox:
+        logo = logo.crop(bbox)
+    canvas = Image.new("RGBA", (192, 192), (0, 0, 0, 0))
+    logo.thumbnail((192, 192), Image.LANCZOS)
+    canvas.alpha_composite(logo, ((192 - logo.width) // 2, (192 - logo.height) // 2))
+    (OUT / "icons").mkdir(exist_ok=True)
+    canvas.save(OUT / "icons" / "logo-light.png")
+    return "icons/logo-light.png"
+
+
+def make_icons(data, var="LOGO_URL"):
+    from PIL import Image
+    try:
+        logo = Image.open(io.BytesIO(data)).convert("RGBA")
+    except Exception as e:
+        return problem(var, f"isn't an image that can be read ({e})")
     # Same rule as the launch animation (site.js): dark artwork on a see-through background gets a white backing
     small = logo.resize((48, 48))
     raw = small.tobytes()
@@ -292,10 +313,17 @@ def logo_version():
 def main():
     cfg = config()
     copy_site()
-    if env("LOGO_URL"):
-        data = fetch_logo(env("LOGO_URL"))
-        cfg["logo"] = (make_icons(data) if data else None) or ""
+    # LOGO_URL: dark mode, app icons and link previews; LIGHT_THEME_LOGO: light mode. With only one, it's used for both.
+    main_var = "LOGO_URL" if env("LOGO_URL") else "LIGHT_THEME_LOGO"
+    if env(main_var):
+        data = fetch_logo(env(main_var), main_var)
+        cfg["logo"] = (make_icons(data, main_var) if data else None) or ""
+    cfg["logoLight"] = ""
+    if env("LOGO_URL") and env("LIGHT_THEME_LOGO") and env("LIGHT_THEME_LOGO") != env("LOGO_URL"):
+        data = fetch_logo(env("LIGHT_THEME_LOGO"), "LIGHT_THEME_LOGO")
+        cfg["logoLight"] = (light_logo(data) if data else None) or ""
     cfg["logoSource"] = env("LOGO_URL")               # as set, shown on the Settings page
+    cfg["logoLightSource"] = env("LIGHT_THEME_LOGO")
     global FIA
     FIA = cfg["org"] == "FiA"
     brand = f'{cfg["org"]} {cfg["region"]}'.strip()
@@ -304,6 +332,8 @@ def main():
     ver = logo_version()
     if cfg["logo"]:
         cfg["logo"] += f"?v={ver}"
+    if cfg["logoLight"]:
+        cfg["logoLight"] += f"?v={ver}"
     cfg["problems"] = PROBLEMS
     setup = run_config_js(cfg)["setup"]                # the same check the pages run
     site_url = env("SITE_URL")                         # the site's address (the workflow reads it from GitHub Pages)
