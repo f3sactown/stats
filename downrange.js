@@ -28,6 +28,19 @@ const findPax = v => { v = v.trim().toLowerCase(); return NAMES.find(n => n.toLo
 // ---- Form
 $("drTypes").innerHTML = TYPES.map(([k, l]) => `<label class="chk"><input type="checkbox" name="type" value="${k}">${l}</label>`).join("");
 $("drDate").max = todayISO();
+// DOWNRANGE "start": no entries dated before it, so nothing can be added until that day comes
+const START = /^\d{4}-\d{2}-\d{2}$/.test(D.start || "") ? D.start : "";
+const notYet = () => START && todayISO() < START;
+if (START){
+  $("drDate").min = START;
+  $("drDateHint").textContent = `From ${pretty(START)} to today.`;
+}
+function soon(){
+  const wait = notYet();
+  $("drSoon").hidden = !wait;
+  if (wait) $("drSoon").innerHTML = `<b>Downrange entries start ${esc(pretty(START))}.</b> Logging downrange posts, Qs and Q-Source opens then, for workouts on or after that date. Nothing can be added before it.`;
+  $("drForm").querySelectorAll("input:not(#drPax)").forEach(i => i.disabled = wait);   // the name stays, so the list below still works
+}
 $("drEmail").innerHTML = `<a href="mailto:${esc(D.email || "")}">${esc(D.email || "")}</a>`;
 function form(){
   const pax = findPax($("drPax").value), date = $("drDate").value, loc = $("drLoc").value.trim();
@@ -37,7 +50,9 @@ function form(){
 function problems(f){
   const out = [];
   if (!f.pax) out.push($("drPax").value.trim() ? `No PAX named “${$("drPax").value.trim()}”: pick a name from the list` : "your F3 name");
+  if (notYet()) return [`downrange entries start ${pretty(START)}`];
   if (!f.date) out.push("the date");
+  else if (START && f.date < START) out.push(`a date on or after ${pretty(START)}, when downrange entries start`);
   else if (f.date > todayISO()) out.push("a date that isn't in the future");
   if (!f.loc) out.push("where you posted");
   if (!f.types.length) out.push("what you did");
@@ -51,7 +66,7 @@ function problems(f){
 function check(){
   const f = form(), p = problems(f);
   $("drSubmit").disabled = p.length > 0;
-  $("drNeed").textContent = p.length ? `Still needed: ${p.join("; ")}.` : "Ready to submit.";
+  $("drNeed").textContent = notYet() ? `Opens ${pretty(START)}.` : p.length ? `Still needed: ${p.join("; ")}.` : "Ready to submit.";
   $("drNeed").classList.toggle("ready", !p.length);
   if (f.pax !== WHO){ WHO = f.pax; if (WHO) remember(WHO); list() }
 }
@@ -77,7 +92,7 @@ const mailto = f => `mailto:${D.email}?${new URLSearchParams({subject: `Downrang
 
 $("drForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const f = form(); if (problems(f).length) return check();
+  const f = form(); if (problems(f).length) return check();   // includes "not started yet" (DOWNRANGE start)
   const C = CONFIG.cols.master, on = k => f.types.includes(k) ? 1 : "";
   const rows = [];
   if (on("post") || on("q")) rows.push({date: f.date, ao: D.ao, pax: f.pax, post: 1, q: on("q"), drLocation: f.loc});
@@ -136,7 +151,7 @@ function start(){
     if (!who) try { who = (JSON.parse(localStorage.getItem("downrange")) || {}).who || (JSON.parse(localStorage.getItem("vault")) || {}).who } catch(e) {}
     if (who && findPax(who)) $("drPax").value = findPax(who);
   }
-  check(); list();
+  soon(); check(); list();
 }
 function reload(){
   return fetchCSV(SHEET_CSV_URL).then(rows => { const l = fromRows(rows); if (l.length){ WORKOUTS = l; prep(); check(); list() } return l }).catch(() => null);

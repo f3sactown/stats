@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.61.0 (build 107) - 2026-12-18
+
+- Downrange: new optional `start` date in the `DOWNRANGE` variable (e.g. `"start": "2027-01-01"`). Before that day the form shows "Downrange entries start Fri Jan 1, 2027" and nothing can be added; after it, entries dated before the start are refused.
+
 ## v1.60.1 (build 106) - 2026-12-18
 
 - Page descriptions under each title run wider on larger screens (up to about 84 characters a line from 900 px up), so they take fewer lines.
