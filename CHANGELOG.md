@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.63.1 (build 110) - 2026-12-20
+
+- PAX Vault › Where they've Q'd: smaller tiles, so they sit two across on a phone instead of one full-width tile each.
+
 ## v1.63.0 (build 109) - 2026-12-18
 
 - Tower Challenge standings: the checkbox now reads "Show all PAX".

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="109">
+<meta name="stats-build" content="110">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>PAX Vault</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=109"></script>
+<script src="palette.js?v=110"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=109">
-<link rel="stylesheet" href="palettes.css?v=109">
-<link rel="stylesheet" href="charts.css?v=109">
+<link rel="stylesheet" href="site.css?v=110">
+<link rel="stylesheet" href="palettes.css?v=110">
+<link rel="stylesheet" href="charts.css?v=110">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -135,9 +135,9 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
 .qmap-sum{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .qmap-sum b{font-family:var(--display);font-size:40px;line-height:1}
 .qmap-sum .pbar{flex:1;min-width:160px;height:12px;border-radius:6px}
-.qmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.qt{display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--muted);background:var(--bg)}
-.qt .ao{font-weight:600;color:var(--ink);font-size:15px;line-height:1.2}
+.qmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}   /* two across on a phone */
+.qt{display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--muted);background:var(--bg);min-width:0}
+.qt .ao{font-weight:600;color:var(--ink);font-size:15px;line-height:1.2;overflow-wrap:anywhere}
 .qt .wd{font-size:12px}
 .qt .n{font:500 12px var(--mono)}
 .qt.yes{border:1px solid var(--h4);background:var(--h4);color:var(--t4)}
@@ -300,12 +300,12 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=109"></script>
-<script src="config.js?v=109"></script>
-<script src="data.js?v=109"></script>
-<script src="site.js?v=109"></script>
-<script src="picker.js?v=109"></script>
-<script src="tower.js?v=109"></script>
-<script src="vault.js?v=109"></script>
+<script src="site-config.js?v=110"></script>
+<script src="config.js?v=110"></script>
+<script src="data.js?v=110"></script>
+<script src="site.js?v=110"></script>
+<script src="picker.js?v=110"></script>
+<script src="tower.js?v=110"></script>
+<script src="vault.js?v=110"></script>
 </body>
 </html>
