@@ -4,7 +4,7 @@ A stats site for an F3 or FiA region, built straight from the region's Google Sh
 
 **Live site (F3 SacTown):** https://stats.f3sactown.com/ — pages, left to right: [Gloom Report](https://stats.f3sactown.com/gloom-report.html), [PAX Vault](https://stats.f3sactown.com/pax-vault.html), [Challenge](https://stats.f3sactown.com/challenge.html) (when a challenge is set up), [Downrange](https://stats.f3sactown.com/downrange.html) (when set up), [Site Query](https://stats.f3sactown.com/site-query.html), [Q Wrangler](https://stats.f3sactown.com/q-wrangler.html), [Heatmap](https://stats.f3sactown.com/heatmap.html), [Q-Source](https://stats.f3sactown.com/q-source.html) (F3 only), [F3versaries](https://stats.f3sactown.com/f3versaries.html), [Settings](https://stats.f3sactown.com/settings.html).
 
-**Any region can run its own copy** for free, with its own sheet, name and logo and no code changes: see [Run it for your region](#run-it-for-your-region).
+**Any region can run its own copy** for free, with its own sheet, name and logo and no code changes: follow the [step-by-step setup guide](https://docs.google.com/document/d/1jdB5HVCDNVoUohGFLp7zm7IBQ5k0Xa-jISRl3_vQQok/edit), or see [Run it for your region](#run-it-for-your-region).
 
 Current version: see [`VERSION`](VERSION) and [`BUILD`](BUILD), or the footer of the page.
 
@@ -228,6 +228,8 @@ The site is published by the deploy workflow (`.github/workflows/pages.yml`, wit
 ## Run it for your region
 
 No code changes needed. Everything region-specific comes from **repository variables**.
+
+**Step-by-step guide:** [Set Up Your Region's Stats Site](https://docs.google.com/document/d/1jdB5HVCDNVoUohGFLp7zm7IBQ5k0Xa-jISRl3_vQQok/edit) walks through every step below, with values ready to copy and paste. The short version:
 
 1. **Fork** this repository. Your copy can pick up later improvements with GitHub's **Sync fork** button.
 2. Share your Google Sheet as **Anyone with the link → Viewer**. It needs the tabs and columns listed in `CLAUDE.md`; the names can differ.
