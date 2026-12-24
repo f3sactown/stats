@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.63.2 (build 111) - 2026-12-24
+
+- README brought up to date: it now describes the whole multi-page stats site (not just the Heatmap) with every page listed, points other regions to "Run it for your region", lists which variables are optional (LIGHT_THEME_LOGO, CHALLENGE, PREVIOUS_REGION, DOWNRANGE with its `start` date, AUTO_SYNC), and drops outdated notes about the old Insights page, editing `data.js` and a built-in data copy.
+
 ## v1.63.1 (build 110) - 2026-12-20
 
 - PAX Vault › Where they've Q'd: smaller tiles, so they sit two across on a phone instead of one full-width tile each.
