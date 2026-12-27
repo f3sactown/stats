@@ -38,7 +38,8 @@ function towerRuleText(sites){
 }
 
 // Can this PAX still finish before the challenge year ends? r = towerProgress() result; from = first day (UTC day
-// number) not yet in the data. Assumes one workout a day, each challenge site only on its Day (Sites tab), and
+// number) not yet in the data. Assumes up to two workouts a day (PAX do double up, e.g. two sites on one
+// morning), one visit to a site each time it meets, on its Day (Sites tab), and
 // Q-Source only on the days a Q-Source site meets. 1st F events can't be foreseen, so they never rule anyone out.
 const WEEKDAY_RE = [/\bsun/i, /\bmon/i, /\btue/i, /\bwed/i, /\bthu/i, /\bfri/i, /\bsat/i];
 const siteDays = v => WEEKDAY_RE.map((re, i) => re.test((v && v.day) || "") ? i : -1).filter(i => i >= 0);
@@ -47,6 +48,7 @@ function towerDaysLeft(from){
   for (let t = a; t <= b; t++) left[new Date(t * 864e5).getUTCDay()]++;
   return left;   // days left, by weekday (0 = Sunday)
 }
+const POSTS_A_DAY = 2;
 function towerCanFinish(r, sites, from){
   if (r.pct >= 100) return true;
   const G = CONFIG.tower, left = towerDaysLeft(from), total = left.reduce((s,n) => s+n, 0);
@@ -55,10 +57,12 @@ function towerCanFinish(r, sites, from){
   for (const [ao, v] of Object.entries(r.visits)){
     const k = Math.max(0, G.siteVisits - v); if (!k) continue;
     siteNeed += k;
-    const d = siteDays(sites.get(ao)); if (d.length === 1) perDay[d[0]] += k;   // a site that meets once a week
+    const d = siteDays(sites.get(ao));
+    if (k > (d.length ? d.reduce((s,i) => s + left[i], 0) : total)) return false;   // this site doesn't meet often enough
+    if (d.length === 1) perDay[d[0]] += k;
   }
-  if (perDay.some((k, d) => k > left[d])) return false;
-  if (Math.max(G.posts - r.posts, G.qs - r.qs, siteNeed) > total) return false;
+  if (perDay.some((k, d) => k > left[d] * POSTS_A_DAY)) return false;
+  if (Math.max(G.posts - r.posts, G.qs - r.qs, siteNeed) > total * POSTS_A_DAY) return false;
   const qsDays = new Set([...sites].filter(([,v]) => (v.qsource || v.qsourceOnly) && !v.retired).flatMap(([,v]) => siteDays(v)));
   const qsLeft = qsDays.size ? [...qsDays].reduce((s,d) => s + left[d], 0) : total;
   return Math.max(G.qsource - r.qsource, G.qsourceQs - r.qsourceQs) <= qsLeft;
@@ -105,4 +109,4 @@ function towerBoard(rows, workouts, opts = {}){
     if (TW.opts.pick) TW.opts.pick(li.dataset.pax); else location.href = "challenge.html#" + new URLSearchParams({pax: li.dataset.pax}) });
 }
 // Info tip text for the standings
-const towerBoardInfo = () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Only PAX who have finished or can still finish are listed ("Show all PAX" adds the rest). "Can still finish" means it fits in the days left after the newest workout in the sheet: one workout a day, each challenge site on its Day, Q-Source on the days a Q-Source site meets; 1st F events can't be foreseen, so they don't count against anyone. Downrange PAX and 2.0s are left out.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","day","challenge","qsource","qsourceOnly"])}; ${colsUsed("tower",["name","events"])} + event columns`;
+const towerBoardInfo = () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Only PAX who have finished or can still finish are listed ("Show all PAX" adds the rest). "Can still finish" means it fits in the days left after the newest workout in the sheet: up to two workouts a day, each challenge site once each time it meets, Q-Source on the days a Q-Source site meets; 1st F events can't be foreseen, so they don't count against anyone. Downrange PAX and 2.0s are left out.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","day","challenge","qsource","qsourceOnly"])}; ${colsUsed("tower",["name","events"])} + event columns`;
