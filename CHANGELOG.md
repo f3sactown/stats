@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.64.0 (build 114) - 2026-12-27
+
+- New page: **Kotter Corner**. The Kotters and Q Kotters lists moved here from the Gloom Report, with the same rules.
+- Six cards at the top (Kotters, Starting to Slip, Welcomed Back, Comeback Rate, Posts Missed per Week, Q Kotters), each with details.
+- The Kotters list is now a sortable table with their old pace, home AO and the PAX who knows them best.
+- New lists: Starting to slip, FNGs to follow up, Welcome back. New charts: went quiet vs came back, odds of a comeback, Kotters over time, how long gone, how many posts they had, and where they're missed.
+
 ## v1.63.4 (build 113) - 2026-12-27
 
 - Tower Challenge "can still finish" now allows two workouts a day, since PAX often double up. It assumed one, which wrongly hid PAX who need two sites that meet on the same day.
