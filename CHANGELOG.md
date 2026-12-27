@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.63.4 (build 113) - 2026-12-27
+
+- Tower Challenge "can still finish" now allows two workouts a day, since PAX often double up. It assumed one, which wrongly hid PAX who need two sites that meet on the same day.
+
 ## v1.63.3 (build 112) - 2026-12-24
 
 - README links to the step-by-step setup guide (Google Doc) from the intro and from "Run it for your region".
