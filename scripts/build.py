@@ -225,6 +225,7 @@ PAGES = {   # file -> (page name, description); the old addresses redirect, so t
   "downrange.html":    ("Downrange", "Log a {b} post, Q or Q-Source from another region for credit."),
   "site-query.html":   ("Site Query", "Everything about one {b} AO: attendance, Qs, FNGs and regulars."),
   "q-wrangler.html":   ("Q Wrangler", "Who should Q next at {b}: future VQs, PAX due for a Q, veteran Qs to help, and AOs leaning on one Q."),
+  "kotter-corner.html":("Kotter Corner", "Who's gone quiet at {b}, who's starting to slip, who came back, and who to call first."),
   "heatmap.html":      ("Attendance Heatmap", "Every {b} workout by AO and week, with the PAX count."),
   "q-source.html":     ("Q-Source Matrix", "{b} Q-Source studies: attendance, Qs and who's ready to lead."),
   "f3versaries.html":  ("F3versaries", "{b} anniversaries: who's celebrating a year (or more) since their first post as an FNG."),

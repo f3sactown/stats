@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="stats-build" content="114">
+<script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stats">
+<meta name="application-name" content="Stats">
+<title>Kotter Corner</title>
+<meta name="color-scheme" content="light dark">
+<script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="palette.js?v=114"></script>
+<script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="site.css?v=114">
+<link rel="stylesheet" href="palettes.css?v=114">
+<link rel="stylesheet" href="charts.css?v=114">
+<style>
+/* Kotter Corner: who's gone quiet, and who came back */
+@media (min-width:601px){.kpis.kc{grid-template-columns:repeat(3,1fr)}}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:22px;align-items:start}
+.sec-h{font-family:var(--display);font-size:30px;margin:8px 0 -8px}
+.sec-h small{font:400 15px var(--body);color:var(--muted)}
+.kt td.l small,.kt td.name small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.kt td.l{color:var(--ink)}
+/* one colour: these bars compare amounts, not categories */
+.one .cols .bar i,.one .hbars .hb .track i{background:var(--h4)}
+.cols .bar b{position:absolute;left:0;right:0;text-align:center;font:500 11px var(--mono);color:var(--ink)}
+.one .cols{margin-top:16px}
+/* came back (up) and went quiet (down) around a zero line */
+.updown{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.ud{display:grid;grid-template-rows:104px 1px 104px 18px}
+.ud .u,.ud .d{display:flex;flex-direction:column;align-items:center;font:500 11px var(--mono);color:var(--ink);gap:3px}
+.ud .u{justify-content:flex-end}
+.ud i{display:block;width:min(100%,34px)}
+.ud .u i{background:var(--good);border-radius:4px 4px 0 0}
+.ud .d i{background:var(--muted);border-radius:0 0 4px 4px}
+.ud .z{background:var(--line);margin:0 -4px}
+.ud .m{font:500 10px var(--mono);color:var(--muted);text-align:center;align-self:end;white-space:nowrap}
+.ud:hover i{filter:brightness(1.15)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted)}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body data-page="kotter" data-title="Kotter Corner">
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+  <header>
+    <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
+    <div class="eyebrow"><span data-brand></span></div>
+    <h1>Kotter Corner</h1>
+    <p class="lede">Who's gone quiet, who's starting to slip, and who came back. "Welcome back, Kotter": pick a name, make the call. Tap a name for their PAX Vault, or a card for the details behind it.</p>
+  </header>
+
+  <span class="source" id="source">Loading…</span>
+
+  <div class="kpis kc needs-data" id="kpis"></div>
+
+  <h2 class="sec-h needs-data">Make the call</h2>
+  <section class="panel needs-data">
+      <h2>Kotters<span data-info="mia" data-what="Kotters"></span></h2>
+      <p class="sub" id="miaSub"></p>
+      <div class="tbl-wrap" id="miaWrap"><table class="t kt" id="mia"></table></div>
+    </section>
+  <div class="qgrid needs-data">
+    <section class="panel">
+      <h2>Starting to slip<span data-info="slip" data-what="Starting to slip"></span></h2>
+      <p class="sub" id="slipSub"></p>
+      <ul class="list" id="slip"></ul>
+    </section>
+    <section class="panel">
+      <h2>FNGs to follow up<span data-info="fngs" data-what="FNGs to follow up"></span></h2>
+      <p class="sub" id="fngsSub"></p>
+      <ul class="list" id="fngs"></ul>
+    </section>
+  </div>
+  <section class="panel needs-data">
+      <h2>Q Kotters<span data-info="qk" data-what="Q Kotters"></span></h2>
+      <p class="sub" id="qkSub"></p>
+      <div class="tbl-wrap" id="qkWrap"><table class="t" id="qk"></table></div>
+    </section>
+
+  <h2 class="sec-h needs-data">What the numbers say</h2>
+  <section class="panel needs-data">
+      <h2>Went quiet, came back<span data-info="flow" data-what="Went quiet, came back"></span></h2>
+      <p class="sub" id="flowSub"></p>
+      <div class="lg"><span><i style="background:var(--good)"></i>Came back</span><span><i style="background:var(--muted)"></i>Went quiet</span></div><div class="updown" id="flow"></div>
+    </section>
+  <div class="qgrid needs-data">
+    <section class="panel one">
+      <h2>Call early: the odds of a comeback<span data-info="odds" data-what="Call early: the odds of a comeback"></span></h2>
+      <p class="sub" id="oddsSub"></p>
+      <div class="hbars" id="odds"></div>
+    </section>
+    <section class="panel one">
+      <h2>Kotters over time<span data-info="trend" data-what="Kotters over time"></span></h2>
+      <p class="sub" id="trendSub"></p>
+      <div><div class="cols" id="trend"></div><div class="xlab" id="trendX"></div></div>
+    </section>
+    <section class="panel one">
+      <h2>How long they've been gone<span data-info="gone" data-what="How long they've been gone"></span></h2>
+      <p class="sub" id="goneSub"></p>
+      <div><div class="cols" id="gone"></div><div class="xlab" id="goneX"></div></div>
+    </section>
+    <section class="panel one">
+      <h2>How many posts they had<span data-info="roots" data-what="How many posts they had"></span></h2>
+      <p class="sub" id="rootsSub"></p>
+      <div><div class="cols" id="roots"></div><div class="xlab" id="rootsX"></div></div>
+    </section>
+    <section class="panel one">
+      <h2>Where they're missed<span data-info="aos" data-what="Where they're missed"></span></h2>
+      <p class="sub" id="aosSub"></p>
+      <div class="hbars" id="aos"></div>
+    </section>
+    <section class="panel">
+      <h2>Welcome back!<span data-info="back" data-what="Welcome back!"></span></h2>
+      <p class="sub" id="backSub"></p>
+      <ul class="list" id="back"></ul>
+    </section>
+  </div>
+
+  <p class="notes">Everything here is counted from the latest workout in the sheet, except Q Kotters, which count to today (as on the PAX Vault). Downrange PAX (a region in parentheses) are left out, and retired PAX are hidden, as everywhere on the site. The PAX Vault's own Kotter leaderboard is wider: anyone whose last post was 14 to 364 days ago, however few posts they have.</p>
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<script src="site-config.js?v=114"></script>
+<script src="config.js?v=114"></script>
+<script src="data.js?v=114"></script>
+<script src="site.js?v=114"></script>
+<script src="kotter.js?v=114"></script>
+</body>
+</html>

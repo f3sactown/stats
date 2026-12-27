@@ -2,7 +2,7 @@
 
 A stats site for an F3 or FiA region, built straight from the region's Google Sheet: how the region is posting, every PAX's record, every AO's numbers, who should Q next, F3versaries, a yearly challenge and more. New workouts show up as soon as they're in the sheet.
 
-**Live site (F3 SacTown):** https://stats.f3sactown.com/ — pages, left to right: [Gloom Report](https://stats.f3sactown.com/gloom-report.html), [PAX Vault](https://stats.f3sactown.com/pax-vault.html), [Challenge](https://stats.f3sactown.com/challenge.html) (when a challenge is set up), [Downrange](https://stats.f3sactown.com/downrange.html) (when set up), [Site Query](https://stats.f3sactown.com/site-query.html), [Q Wrangler](https://stats.f3sactown.com/q-wrangler.html), [Heatmap](https://stats.f3sactown.com/heatmap.html), [Q-Source](https://stats.f3sactown.com/q-source.html) (F3 only), [F3versaries](https://stats.f3sactown.com/f3versaries.html), [Settings](https://stats.f3sactown.com/settings.html).
+**Live site (F3 SacTown):** https://stats.f3sactown.com/ — pages, left to right: [Gloom Report](https://stats.f3sactown.com/gloom-report.html), [PAX Vault](https://stats.f3sactown.com/pax-vault.html), [Challenge](https://stats.f3sactown.com/challenge.html) (when a challenge is set up), [Downrange](https://stats.f3sactown.com/downrange.html) (when set up), [Site Query](https://stats.f3sactown.com/site-query.html), [Q Wrangler](https://stats.f3sactown.com/q-wrangler.html), [Kotter Corner](https://stats.f3sactown.com/kotter-corner.html), [Heatmap](https://stats.f3sactown.com/heatmap.html), [Q-Source](https://stats.f3sactown.com/q-source.html) (F3 only), [F3versaries](https://stats.f3sactown.com/f3versaries.html), [Settings](https://stats.f3sactown.com/settings.html).
 
 **Any region can run its own copy** for free, with its own sheet, name and logo and no code changes: follow the [step-by-step setup guide](https://docs.google.com/document/d/1jdB5HVCDNVoUohGFLp7zm7IBQ5k0Xa-jISRl3_vQQok/edit), or see [Run it for your region](#run-it-for-your-region).
 
@@ -68,15 +68,14 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 
 - Summary cards with % change against the comparison period and a mini trend line: 1st F Days, Total Workouts, Total Posts, Average Posts per Day, Unique Q's, Unique PAX, Regulars (PAX averaging at least one post a week in the range: 4+ in a month, 13+ in a quarter, 52+ in a year, at least 2), FNG, AO Count, Average Posts per PAX, Avg PAX per Workout, Ideal Attendance (share of workouts with 8–15 PAX).
 - **Tap any summary card for details** (every page has these, see above): a panel with a plain description of what the number means, the number and its comparison, a bigger chart of it across the range, and the breakdown behind it, e.g. Total Posts by AO and the top PAX; Unique Q's with every Q and the VQs; Regulars with the PAX just short; FNG by AO; Ideal Attendance by workout size and AO. Close with ✕, Esc or a tap outside.
-- **Post milestones** (above FNG's and Kotters): who reached a multiple of 100 posts in the range (all posts on record count), and active PAX within 15 posts of their next one, with posts to go and a rough weeks guess.
-- **Q Kotters** (at the bottom): PAX who have Q'd but not for 30 to 364 days, as on the PAX Vault's Q Kotter tab (downrange and 2.0s left out), with an "active" tag for those who posted in the last 30 days.
+- **Post milestones** (above FNG's): who reached a multiple of 100 posts in the range (all posts on record count), and active PAX within 15 posts of their next one, with posts to go and a rough weeks guess.
 - An ⓘ on every card and chart: hover or tap it to see which tab and columns it uses and how it's calculated.
 - Posts per week (per month for all time), and a histogram of workout sizes with the 8–15 ideal and the 18 DRTF line marked.
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
 - Sortable AO table.
 - Leaderboards: most posts, most Qs and longest streaks in the range (a Days / Weeks toggle, remembered in the browser; daily streaks count consecutive region workout days); tap a name to open that PAX in the PAX Vault.
 - **Tower Challenge** standings for the challenge year, most complete first, listing only PAX who have finished or can still finish in the days left (up to two workouts a day after the newest one in the sheet, each challenge site once each time it meets, Q-Source on the days a Q-Source site meets; 1st F events don't rule anyone out). A "Show all PAX" checkbox adds the rest, dimmed and tagged "Out of time". Each row has Tower % with a bar, and a chip per goal (posts, sites, Qs, Q Source, Q Source Qs, 1st F events) that fills with progress and ticks when met. Goals wrap under the name, so nothing scrolls sideways on a phone. Top 15, then "Show all". Same maths as the PAX Vault (`tower.js`); downrange PAX and 2.0s are left out.
-- FNG's (PAX marked as an FNG on a post in the period) and "Kotters": regulars with 10+ posts whose last post was 3–26 weeks ago.
+- FNG's (PAX marked as an FNG on a post in the period). Kotters and Q Kotters are on their own page, [Kotter Corner](#kotter-corner).
 
 Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-90`, `#this-year`, `#last-year`, `#all`, or an exact range like `#2026-01-01_2026-03-31`. Totals compare against the matching earlier period: the same days last month or last year for the calendar presets, otherwise the same number of days just before.
 
@@ -171,6 +170,16 @@ Only for F3 regions: with `ORG` = `FiA` the page is hidden (no tab; its address 
     - **Q-Source, ready for a VQ** (F3 only): 3+ Q-Source sessions, no workout Q yet.
 - **Spreading the load** (the date range): **Carrying the load** (most Qs and their share of workouts) and **AOs leaning on one Q** (AOs with 4+ workouts by the top Q's share; 40%+ highlighted).
 - Checkboxes include downrange PAX and 2.0s (off by default, remembered).
+
+## Kotter Corner
+
+`kotter-corner.html` (the **Kotter Corner** tab) is for reaching PAX who've gone quiet. There's no date range: it's always as of the latest workout in the sheet (Q Kotters count to today). Downrange PAX are left out.
+
+- **Cards** (tap for details and the last 12 months): Kotters, Starting to Slip, Welcomed Back (last 4 weeks), Comeback Rate (share of 3-week lapses that ended with a post within 26 weeks), Posts Missed per Week (the Kotters' old pace, added up) and Q Kotters.
+- **Kotters:** regulars with 10+ posts whose last post was 3–26 weeks ago, with how long they've been gone, their old pace, home AO, and "Who knows him": the PAX still posting who shared the most workouts with them. Tap a heading to sort.
+- **Starting to slip:** the same regulars at 14–20 days. **FNGs to follow up:** FNGs from the last 90 days with 3 posts or fewer and none in 2 weeks.
+- **Q Kotters:** PAX who have Q'd but not for 30 to 364 days, as on the PAX Vault's Q Kotter tab (downrange and 2.0s left out), with an "active" tag for those who posted in the last 30 days.
+- **Charts:** went quiet vs came back by month, the odds of a comeback by weeks gone, Kotters over time, how long they've been gone, how many posts they had, and Kotters by home AO. **Welcome back!** lists the last 4 weeks' comebacks.
 
 ## F3versaries
 
@@ -301,6 +310,7 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `config.js` | Checks the settings (what's required and missing), merges settings saved on one device; column descriptions |
 | `logos/f3-sactown.png` | SacTown's logo, used through `LOGO_URL` (other regions can delete it) |
 | `q-wrangler.html`, `wrangler.js` | Q Wrangler page |
+| `kotter-corner.html`, `kotter.js` | Kotter Corner page |
 | `f3versaries.html`, `versaries.js` | F3versaries / FiAversaries page |
 | `scripts/fonts/` | Barlow Condensed (OFL), used by the build for the link-preview card |
 | `.github/workflows/sync-fork.yml` | Nightly auto-sync for forks: pulls in the original's changes and republishes |

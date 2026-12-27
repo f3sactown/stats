@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="113">
+<meta name="stats-build" content="114">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>Gloom Report</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=113"></script>
+<script src="palette.js?v=114"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=113">
-<link rel="stylesheet" href="palettes.css?v=113">
-<link rel="stylesheet" href="charts.css?v=113">
+<link rel="stylesheet" href="site.css?v=114">
+<link rel="stylesheet" href="palettes.css?v=114">
+<link rel="stylesheet" href="charts.css?v=114">
 <style>
 /* Gloom Report: KPI tiles, charts and leaderboards for a chosen period */
 
@@ -107,36 +107,24 @@
     </div>
   </section>
 
-  <div class="two needs-data">
-    <section class="panel needs-data">
-      <h2>FNG's<span data-info="newpax" data-what="FNG's"></span></h2>
-      <p class="sub" id="newPaxSub"></p>
-      <ul class="list" id="newPax"></ul>
-    </section>
-    <section class="panel needs-data">
-      <h2>Kotters<span data-info="mia" data-what="Kotters"></span></h2>
-      <p class="sub" id="miaSub">Regulars (10+ posts) whose last post was 3 to 26 weeks ago. Worth a call.</p>
-      <ul class="list" id="mia"></ul>
-    </section>
-  </div>
-
-  <section class="panel needs-data" id="qkPanel">
-    <h2>Q Kotters<span data-info="qkotter" data-what="Q Kotters"></span></h2>
-    <p class="sub" id="qkSub"></p>
-    <div class="tbl-wrap" id="qkWrap"><table class="t" id="qk"></table></div>
+  <section class="panel needs-data">
+    <h2>FNG's<span data-info="newpax" data-what="FNG's"></span></h2>
+    <p class="sub" id="newPaxSub"></p>
+    <ul class="list" id="newPax"></ul>
   </section>
 
+  <p class="notes">Looking for Kotters and Q Kotters? They have their own page now: <a href="kotter-corner.html" style="color:inherit">Kotter Corner</a>.</p>
   <p class="notes">Counts follow the same rules as the heatmap: only rows marked as a post count, Q-Source rows are left out, and a PAX listed twice at the same workout counts once. AOs marked Q-Source-only on the Sites tab are left out. Tap any ⓘ to see exactly which columns a card or chart uses and how it's calculated. Which sheet, tabs and columns are read is set on the Settings page.</p>
   <p class="notes">Max of 18: past 18 PAX at a workout, DRTF (diminishing returns to fellowship) sets in. <cite>Freed to Lead</cite>, Chapter 4.</p>
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=113"></script>
-<script src="config.js?v=113"></script>
-<script src="data.js?v=113"></script>
-<script src="site.js?v=113"></script>
-<script src="picker.js?v=113"></script>
-<script src="tower.js?v=113"></script>
-<script src="insights.js?v=113"></script>
+<script src="site-config.js?v=114"></script>
+<script src="config.js?v=114"></script>
+<script src="data.js?v=114"></script>
+<script src="site.js?v=114"></script>
+<script src="picker.js?v=114"></script>
+<script src="tower.js?v=114"></script>
+<script src="insights.js?v=114"></script>
 </body>
 </html>
