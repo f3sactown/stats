@@ -41,6 +41,8 @@ function towerRuleText(sites){
 // number) not yet in the data. Assumes up to two workouts a day (PAX do double up, e.g. two sites on one
 // morning), one visit to a site each time it meets, on its Day (Sites tab), and
 // Q-Source only on the days a Q-Source site meets. 1st F events can't be foreseen, so they never rule anyone out.
+// today = towerToday(): the newest day in the data may be half entered (a morning site is in, an evening one hasn't
+// met), so sites that meet that day and aren't in yet still count, up to the PAX's two workouts that day.
 const WEEKDAY_RE = [/\bsun/i, /\bmon/i, /\btue/i, /\bwed/i, /\bthu/i, /\bfri/i, /\bsat/i];
 const siteDays = v => WEEKDAY_RE.map((re, i) => re.test((v && v.day) || "") ? i : -1).filter(i => i >= 0);
 function towerDaysLeft(from){
@@ -49,23 +51,33 @@ function towerDaysLeft(from){
   return left;   // days left, by weekday (0 = Sunday)
 }
 const POSTS_A_DAY = 2;
-function towerCanFinish(r, sites, from){
+function towerToday(workouts, qsource, sites, t){
+  const d = new Date(t * 864e5), dow = d.getUTCDay(), on = x => !x.dr && x.y === d.getUTCFullYear() && x.m === d.getUTCMonth() + 1 && x.d === d.getUTCDate();
+  if (d.getUTCFullYear() !== CONFIG.tower.year) return null;
+  const ws = workouts.filter(on), inYet = new Set(ws.map(w => w.ao)), posted = new Map();
+  ws.forEach(w => w.pax.forEach(p => posted.set(p, (posted.get(p) || 0) + 1)));
+  const meets = [...sites].filter(([,v]) => !v.retired && siteDays(v).includes(dow));
+  return {dow, posted, open: new Set(meets.filter(([ao,v]) => !v.qsourceOnly && !inYet.has(ao)).map(([ao]) => ao)),
+    qsource: !!qsource && meets.some(([,v]) => v.qsource || v.qsourceOnly) && !qsource.some(on)};
+}
+function towerCanFinish(r, sites, from, today){
   if (r.pct >= 100) return true;
   const G = CONFIG.tower, left = towerDaysLeft(from), total = left.reduce((s,n) => s+n, 0);
-  if (!total) return false;
+  const room = today ? Math.max(0, Math.min(today.open.size, POSTS_A_DAY - (today.posted.get(r.name) || 0))) : 0;   // workouts still possible on the newest day
+  if (!total && !room && !(today && today.qsource)) return false;
   const perDay = [0,0,0,0,0,0,0]; let siteNeed = 0;
   for (const [ao, v] of Object.entries(r.visits)){
     const k = Math.max(0, G.siteVisits - v); if (!k) continue;
     siteNeed += k;
-    const d = siteDays(sites.get(ao));
-    if (k > (d.length ? d.reduce((s,i) => s + left[i], 0) : total)) return false;   // this site doesn't meet often enough
+    const d = siteDays(sites.get(ao)), extra = room && today.open.has(ao) ? 1 : 0;
+    if (k > (d.length ? d.reduce((s,i) => s + left[i], 0) : total) + extra) return false;   // this site doesn't meet often enough
     if (d.length === 1) perDay[d[0]] += k;
   }
-  if (perDay.some((k, d) => k > left[d] * POSTS_A_DAY)) return false;
-  if (Math.max(G.posts - r.posts, G.qs - r.qs, siteNeed) > total * POSTS_A_DAY) return false;
+  if (perDay.some((k, d) => k > left[d] * POSTS_A_DAY + (today && today.dow === d ? room : 0))) return false;
+  if (Math.max(G.posts - r.posts, G.qs - r.qs, siteNeed) > total * POSTS_A_DAY + room) return false;
   const qsDays = new Set([...sites].filter(([,v]) => (v.qsource || v.qsourceOnly) && !v.retired).flatMap(([,v]) => siteDays(v)));
   const qsLeft = qsDays.size ? [...qsDays].reduce((s,d) => s + left[d], 0) : total;
-  return Math.max(G.qsource - r.qsource, G.qsourceQs - r.qsourceQs) <= qsLeft;
+  return Math.max(G.qsource - r.qsource, G.qsourceQs - r.qsourceQs) <= qsLeft + (today && today.qsource ? 1 : 0);
 }
 
 // The standings infographic, shared by the Gloom Report and the Challenge page: one row per PAX with Tower %
@@ -80,7 +92,8 @@ function towerBoard(rows, workouts, opts = {}){
     .sort((a,b) => b.pct - a.pct || b.posts - a.posts || a.name.localeCompare(b.name));
   // the days left start the day after the newest workout in the sheet (downrange entries left out)
   const from = workouts.reduce((m,w) => w.dr ? m : Math.max(m, Date.UTC(w.y, w.m-1, w.d) / 864e5), 0) + 1;
-  rows.forEach((r,i) => { r.rank = i + 1; r.can = towerCanFinish(r, SITES, from) });
+  const today = towerToday(workouts, QSOURCE, SITES, from - 1);
+  rows.forEach((r,i) => { r.rank = i + 1; r.can = towerCanFinish(r, SITES, from, today) });
   TW.rows = rows; TW.opts = opts; TW.workouts = workouts;
   const out = rows.filter(r => !r.can).length, list = TW.rest ? rows : rows.filter(r => r.can);
   const done = rows.filter(r => r.pct >= 100).length, missing = [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
@@ -109,4 +122,4 @@ function towerBoard(rows, workouts, opts = {}){
     if (TW.opts.pick) TW.opts.pick(li.dataset.pax); else location.href = "challenge.html#" + new URLSearchParams({pax: li.dataset.pax}) });
 }
 // Info tip text for the standings
-const towerBoardInfo = () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Only PAX who have finished or can still finish are listed ("Show all PAX" adds the rest). "Can still finish" means it fits in the days left after the newest workout in the sheet: up to two workouts a day, each challenge site once each time it meets, Q-Source on the days a Q-Source site meets; 1st F events can't be foreseen, so they don't count against anyone. Downrange PAX and 2.0s are left out.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","day","challenge","qsource","qsourceOnly"])}; ${colsUsed("tower",["name","events"])} + event columns`;
+const towerBoardInfo = () => `Everyone who posted in ${CONFIG.tower.year}, ranked by ${challengePctLabel()}: everything done (each goal capped at its target) ÷ everything required. Each chip is one goal, filled in by progress and ticked when met. Only PAX who have finished or can still finish are listed ("Show all PAX" adds the rest). "Can still finish" means it fits in the days left after the newest workout in the sheet: up to two workouts a day, each challenge site once each time it meets, Q-Source on the days a Q-Source site meets. Sites that meet on the newest day but aren't in the sheet yet still count; 1st F events can't be foreseen, so they don't count against anyone. Downrange PAX and 2.0s are left out.\nData: ${colsUsed("master",["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","day","challenge","qsource","qsourceOnly"])}; ${colsUsed("tower",["name","events"])} + event columns`;

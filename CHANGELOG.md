@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.64.1 (build 115) - 2026-12-29
+
+- Tower Challenge "can still finish": a site that meets on the newest day in the sheet still counts until its workout is entered. Entering a morning site used to rule out that evening's site.
+
 ## v1.64.0 (build 114) - 2026-12-27
 
 - New page: **Kotter Corner**. The Kotters and Q Kotters lists moved here from the Gloom Report, with the same rules.
