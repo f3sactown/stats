@@ -11,7 +11,7 @@ const MS_EVERY = 100, MS_NEAR = 15, MS_ACTIVE_DAYS = 30;   // post milestones ev
 
 let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), PREV = previousFromCache(), FIRST = new Map();
 let FIRSTQ = new Map(), LASTVIEW = null;   // first Q on record per PAX (VQs); what the cards last showed (detail view)
-let DRC = {w: [], qs: []}, QSOURCE = null, TOWER = towerFromCache();
+let DRC = {w: [], qs: []}, QSOURCE = null;
 let CUR = null;   // current date range {k,label,a,b,pa,pb,prior}; a/b are day numbers
 const aoSort = {key:"avg",dir:-1};
 
@@ -290,12 +290,14 @@ function boards(ws){
   streakBoard();
 }
 
-// Tower Challenge standings for the challenge year (not the date range): most complete first.
+// Challenge standings over the challenge's own dates (not the date range): most complete first. With several
+// challenges running, buttons switch between them.
 // Downrange PAX and 2.0s are left out, as on the PAX Vault's table by default. Shared maths in tower.js.
 function gloomTower(){
   $("towerPanel").hidden = !HAS_CHALLENGE; if (!HAS_CHALLENGE) return;   // no CHALLENGE variable: no challenge section
-  const G = CONFIG.tower, byPax = new Map();
-  WORKOUTS.concat(DRC.w).forEach(w => { if (w.y === G.year) w.pax.forEach(p => { if (!byPax.has(p)) byPax.set(p, []); byPax.get(p).push(w) }) });
+  const byPax = new Map();
+  challengePicker($("twPick"), challengesOnShow(CONFIG.challenges), c => { useChallenge(c); gloomTower(); drawPanelInfo() });
+  WORKOUTS.concat(DRC.w).forEach(w => { if (inChallenge(w)) w.pax.forEach(p => { if (!byPax.has(p)) byPax.set(p, []); byPax.get(p).push(w) }) });
   const qsrc = QSOURCE && QSOURCE.concat(DRC.qs);
   towerBoard([...byPax].map(([p, ws]) => ({name:p, ...towerProgress(p, ws, qsrc, SITES, TOWER)})), WORKOUTS);
 }
@@ -383,9 +385,9 @@ function start(){
 }
 WORKOUTS = fromCache(); prep(); if (WORKOUTS.length) pickRange(); start();
 if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject(), fetchPrevious()]).then(([m, s, ro, tw, pv]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), fetchTowers(), fetchPrevious()]).then(([m, s, ro, tw, pv]) => {
   if (pv.status === "fulfilled" && pv.value) PREV = pv.value;
-  if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
+  if (tw.status === "fulfilled") setTowers(tw.value);
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";

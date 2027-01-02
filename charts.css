@@ -159,6 +159,9 @@ table.t tbody tr td:last-child{border-radius:0 6px 6px 0}
 .ms-h{font-family:var(--display);font-size:20px;margin:0 0 2px}
 .ms-n{font-family:var(--display);font-size:17px;color:var(--h4);margin-left:4px}
 
+.seg[hidden]{display:none}
+.ch-pick{flex-wrap:wrap;justify-self:start}
+
 /* Tower Challenge standings (Gloom Report and Challenge page, tower.js towerBoard) */
 .tw-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
 .tw-sum b{color:var(--ink);font-weight:600}

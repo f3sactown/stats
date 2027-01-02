@@ -13,7 +13,7 @@ const POST_MILESTONES = [1,25,50,100,150,200,250,300,400,500,750,1000,1500,2000]
 const Q_MILESTONES = [1,10,25,50,100,200];
 const LOG_ROWS = 25;
 
-let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), QSOURCE = null, TOWER = towerFromCache(), PREV = previousFromCache();
+let WORKOUTS = [], SITES = sitesFromCache(), ROSTER = rosterFromCache(), QSOURCE = null, PREV = previousFromCache();
 let PAX = new Map();          // name -> [workouts], all time, oldest first
 let CUR = null, WHO = null, logAll = false;   // CUR = date range from the shared picker
 
@@ -536,42 +536,41 @@ function drPanel(p){
   $("drAdd").href = "downrange.html#" + new URLSearchParams({pax: p});
 }
 // ---- Tower Challenge ---------------------------------------------------------
-// In the challenge year: G.posts posts, every challenge site G.siteVisits times, G.qs Qs,
-// G.qsourceQs Q-Source Qs, G.qsource Q-Source posts and G.events qualifying 1st F events.
+// Goals and dates come from the CHALLENGE variable; G is the challenge being shown (tower.js).
 // Tower % = sum of progress on each goal (capped at the goal) ÷ sum of the goals, as ranked on the F3 South Fork tools.
-const G = CONFIG.tower;
 const challengeSites = () => towerSites(SITES);
 const towerOf = p => towerProgress(p, PAX.get(p) || [], QSOURCE, SITES, TOWER);   // shared with the Gloom Report (tower.js)
 const towerRule = () => towerRuleText(SITES);
-const towerMissing = () => [SHOW_QSOURCE && !QSOURCE && "Q Source (needs the live sheet)", !TOWER && `1st F events (the ${CONFIG.tabs.tower} tab couldn't be read)`].filter(Boolean);
+const towerMissing = challengeMissing;
 // What Tower % means; with a PAX's numbers when given
 function towerPctTip(t){
-  const sites = challengeSites().length, total = G.posts + sites + G.qs + (SHOW_QSOURCE ? G.qsource + G.qsourceQs : 0) + G.events;
-  const goals = [`${fmt(G.posts)} posts`, `${sites} sites`, `${G.qs} Qs`, ...(SHOW_QSOURCE ? [`${G.qsource} Q Source`, `${G.qsourceQs} Q Source Q`] : []), `${G.events} 1st F event`];
-  let txt = `${challengePctLabel()} = progress on all ${goals.length === 6 ? "six" : "four"} goals combined.\nEach goal counts up to its target (extra doesn't carry over), then everything done is divided by everything required: ${goals.join(" + ")} = ${fmt(total)}.`;
+  const list = challengeGoals(G, challengeSites().length), total = list.reduce((s,[,,n]) => s + n, 0), one = n => n === 1 ? "" : "s";
+  const goals = list.map(([k, label, n]) => k === "posts" ? `${fmt(n)} post${one(n)}` : k === "sitesDone" ? `${n} site${one(n)}` : k === "qs" ? `${n} Q${one(n)}` : `${n} ${label.replace(/s$/, one(n))}`);
+  let txt = `${challengePctLabel()} = progress on ${goals.length === 1 ? "its goal" : `all ${goals.length} goals combined`}.\nEach goal counts up to its target (extra doesn't carry over), then everything done is divided by everything required: ${goals.join(" + ")} = ${fmt(total)}.`;
   if (t){ const done = t.parts.reduce((s,x) => s + Math.min(x.value, x.goal), 0); txt += `\nThis PAX: ${t.parts.map(x => `${fmt(Math.min(x.value,x.goal))}`).join(" + ")} = ${fmt(done)} of ${fmt(total)} = ${Math.floor(done/total*100)}%.` }
   return txt + "\n100% means every goal is met.";
 }
 const pbar = v => `<span class="pbar"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></span>`;
 function towerPanel(p){
-  const t = towerOf(p), sites = challengeSites();
-  $("towerTitle").textContent = `${challengeName()} ${G.year}`;
-  $("towerGo").href = "challenge.html#" + new URLSearchParams({pax: p});
-  $("towerSub").textContent = `The ${challengeName()} is ${towerRule()}. Progress = everything done so far (each goal capped) ÷ everything required.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : "");
+  const t = towerOf(p), sites = challengeSites(), n = `${G.siteVisits || G.siteQs} ${G.siteVisits ? "visits" : "Qs"}`;
+  challengePicker($("towerPick"), challengesOnShow(CONFIG.challenges), c => { useChallenge(c); towerPanel(WHO); drawInfo(); drawTabs(); regionTable() });
+  $("towerTitle").textContent = challengeTitle();
+  $("towerGo").href = challengeLink(p);
+  $("towerSub").textContent = `The ${challengeName()}: ${towerRule()}. Progress = everything done so far (each goal capped) ÷ everything required.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : "");
   $("towerPct").innerHTML = `<b>${Math.floor(t.pct)}%${infoTip(towerPctTip(t), challengePctLabel())}</b>${pbar(t.pct)}${t.pct >= 100 ? `<span class="done">Complete</span>` : ""}`;
   $("towerParts").innerHTML = t.parts.map(x => `<div class="tp${x.ratio >= 1 ? " ok" : ""}"><span class="lab">${x.label}</span>${pbar(x.ratio*100)}<span class="val"><b>${fmt(x.value)}</b> / ${fmt(x.goal)}</span></div>`).join("");
-  $("towerSites").innerHTML = sites.map(a => `<span class="site${t.visits[a] >= G.siteVisits ? " ok" : ""}" data-tip="${esc(a)}\n${t.visits[a]} of ${G.siteVisits} visits in ${G.year}">${esc(a)} <b>${t.visits[a]}</b></span>`).join("");
-  $("towerEvents").innerHTML = TOWER ? (t.attended.length ? `Events: ${t.attended.map(esc).join(", ")}` : "No qualifying 1st F events recorded yet.") : "";
+  $("towerSites").innerHTML = sites.map(a => `<span class="site${siteDone(t, a) ? " ok" : ""}" data-tip="${esc(a)}\n${G.siteVisits ? `${t.visits[a]} of ${n}` : `${t.siteQs[a]} of ${n}`} ${challengeWhen()}${G.siteVisits && G.siteQs ? `\nQ'd there: ${t.siteQs[a]}` : ""}">${esc(a)} <b>${G.siteVisits ? t.visits[a] : t.siteQs[a]}${G.siteVisits && t.siteQs[a] && G.siteQs ? " Q" : ""}</b></span>`).join("");
+  $("towerEvents").innerHTML = TOWER ? [[G.events, "1st F", t.attended], [G.events3, "3rd F", t.attended3]].filter(([n]) => n).map(([, f, l]) => l.length ? `${f} events: ${l.map(esc).join(", ")}` : `No qualifying ${f} events recorded yet.`).join("<br>") : "";
 }
 // Tapping the Tower panel opens the Challenge page with this PAX picked
 document.querySelector(".panel.tower").addEventListener("click", e => {
-  if (!WHO || e.target.closest(".info, .snap")) return;
-  location.href = "challenge.html#" + new URLSearchParams({pax: WHO});
+  if (!WHO || e.target.closest(".info, .snap, .ch-pick")) return;
+  location.href = challengeLink(WHO);
 });
-TABLES.tower = {get label(){ return challengeName() }, get cols(){ return [["name","Name"],["pct",challengePctLabel()],["posts","Posts"],["sitesDone",`All Sites ${G.siteVisits}x`],["qs","Qs"],...(SHOW_QSOURCE ? [["qsource","Q Source"],["qsourceQs","Q Source Qs"]] : []),["events","1st F Events"]] },
-  sub: () => `The ${challengeName()} is ${towerRule()}. Not affected by the period.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : ""),
-  info: () => `${challengePctLabel()} = everything done (each goal capped at its target) ÷ everything required, e.g. ${fmt(G.posts)} posts + ${challengeSites().length} sites + ${G.qs} Qs + ${G.qsource} Q Source + ${G.qsourceQs} + ${G.events}. All Sites ${G.siteVisits}x = challenge sites (Challenge = Y on ${CONFIG.tabs.sites}) visited ${G.siteVisits}+ times. Q Source posts/Qs come from the QSource columns; 1st F events from the ${CONFIG.tabs.tower} tab. Goals are set in site-config.js.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
-  rows(){ const names = new Set([...PAX].filter(([,l]) => l.some(w => w.y === G.year)).map(([p]) => p));
+TABLES.tower = {get label(){ return challengeName() }, get cols(){ return [["name","Name"],["pct",challengePctLabel()],...challengeGoals(G, challengeSites().length).map(([k, l]) => [k, l])] },
+  sub: () => `The ${challengeName()}: ${towerRule()}. Not affected by the period.` + (towerMissing().length ? ` Not available yet: ${towerMissing().join("; ")}.` : ""),
+  info: () => `${challengePctLabel()} = everything done (each goal capped at its target) ÷ everything required.${challengeSites().length ? ` A challenge site is done with ${siteRule()}.` : ""} Downrange posts count once verified. Goals come from the CHALLENGE variable.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${challengeEventCols()}`,
+  rows(){ const names = new Set([...PAX].filter(([,l]) => l.some(w => inChallenge(w))).map(([p]) => p));
     return [...names].map(p => ({name:p, ...towerOf(p)})) },
   tips: {pct: () => towerPctTip()},
   cell: {pct: v => `<span class="pcell">${pbar(v)}${Math.floor(v)}%</span>`}};
@@ -670,7 +669,7 @@ const BOARD_INFO = {
   buddies: () => `Calc: for every workout this PAX posted at, count the other PAX there; top 10 with the share of this PAX's workouts they shared.\nData: ${W(["date","ao","pax","post"])}`,
   ms: () => `Post milestones (1st, 25, 50, 100, …) and Q milestones (1st, 10, 25, …) from all of this PAX's data, with the AO and date each was reached, plus the next one to go.\nData: ${W(["date","ao","pax","post","q"])}`,
   qs: () => `Workouts this PAX led in the period, with co-Qs and PAX count.\nData: ${W(["date","ao","pax","post","q"])}`,
-  tower: () => `Progress toward the ${G.year} ${challengeName()}: ${towerRule()}. Each bar is one goal; the total is everything done (each goal capped) ÷ everything required. Site chips show visits to each challenge site.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${colsUsed("tower",["name","events"])} + event columns`,
+  tower: () => `Progress toward the ${challengeTitle()}: ${towerRule()}. Each bar is one goal; the total is everything done (each goal capped) ÷ everything required. Site chips show visits to each challenge site.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource"])}; ${colsUsed("sites",["ao","challenge"])}; ${challengeEventCols()}`,
   events: () => `Workouts at special events (AO names with a year or CSAUP, e.g. "2026 Holla Turkey Bowl") this PAX posted at in the period.\nData: ${W(["date","ao","pax","post","q"])}`,
   dr: () => `Posts, Qs and Q-Source at other regions, entered on the Downrange page (AO "${DR_AO || "Downrange"}" or a DR Location on the ${CONFIG.tabs.master} tab). Verified = ${CONFIG.cols.master.drVerified || "DR Verified"} is Yes or True; only verified entries count toward this PAX's totals.\nData: ${W(["date","ao","pax","post","q","qsource","qqsource","drLocation","drVerified"])}`,
   log: () => `Every workout this PAX posted at in the period: date, AO, PAX count and the Q.\nData: ${W(["date","ao","pax","post","q"])}`
@@ -687,9 +686,9 @@ function start(){
 }
 WORKOUTS = fromCache(); prep(); if (WORKOUTS.length) loadState(); start();
 if (WORKOUTS.length) setSource(src, "checking"); else src.textContent = "Loading from the Google Sheet…";
-Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), HAS_CHALLENGE ? fetchCSV(TOWER_CSV_URL) : Promise.reject(), fetchPrevious()]).then(([m, s, ro, tw, pv]) => {
+Promise.allSettled([fetchCSV(SHEET_CSV_URL), fetchCSV(SITES_CSV_URL), fetchCSV(ROSTER_CSV_URL), fetchTowers(), fetchPrevious()]).then(([m, s, ro, tw, pv]) => {
   if (pv.status === "fulfilled" && pv.value) PREV = pv.value;
-  if (tw.status === "fulfilled") try { const live = towerFromRows(tw.value); if (live.pax.size) TOWER = live } catch(e) {}
+  if (tw.status === "fulfilled") setTowers(tw.value);
   if (s.status === "fulfilled") try { const live = sitesFromRows(s.value); if (live.size) SITES = live } catch(e) {}
   if (ro.status === "fulfilled") try { const live = rosterFromRows(ro.value); if (live.size) ROSTER = live } catch(e) {}
   let live = null, why = m.status === "rejected" ? "check the link and that it's shared as Anyone with the link" : "";

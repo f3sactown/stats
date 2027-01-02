@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.65.0 (build 116) - 2027-01-02
+
+- Several challenges: CHALLENGE can be a list. Current ones are at the top of the Challenge page (and switch on the Gloom Report and PAX Vault), and prior ones have their results at the bottom, with full results a tap away. A single challenge works as before.
+- Challenge dates: optional `start` and `end` instead of a `year`.
+- New optional goals: `siteQs` (Qing a site completes it instead of the visits, in any mix) and `events3` (3rd F events).
+- Optional `tab` (a challenge's own events tab) and `sites` (its own site list). Every goal is now optional.
+
 ## v1.64.1 (build 115) - 2026-12-29
 
 - Tower Challenge "can still finish": a site that meets on the newest day in the sheet still counts until its workout is entered. Entering a morning site used to rule out that evening's site.

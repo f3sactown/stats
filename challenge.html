@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="115">
+<meta name="stats-build" content="116">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>Challenge</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=115"></script>
+<script src="palette.js?v=116"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=115">
-<link rel="stylesheet" href="palettes.css?v=115">
-<link rel="stylesheet" href="charts.css?v=115">
+<link rel="stylesheet" href="site.css?v=116">
+<link rel="stylesheet" href="palettes.css?v=116">
+<link rel="stylesheet" href="charts.css?v=116">
 <style>
 /* Challenge: one PAX's progress on the current challenge, plus the standings */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -38,7 +38,7 @@
 .clock span{color:var(--muted);font-size:14px}
 .clock .pbar{flex-basis:100%;height:10px}
 .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.goal{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.goal{display:grid;align-content:start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .goal b{font:700 28px var(--display);line-height:1}
 .goal span{font-size:13px;color:var(--muted)}
 .ch-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
@@ -86,6 +86,12 @@
 #stand tr.gap td{text-align:center;color:var(--muted);padding:4px}
 .pcell{display:inline-flex;align-items:center;gap:8px}
 .pcell .pbar{width:70px}
+.ev2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px}
+.priors{display:grid;gap:12px}
+.prior{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+.prior h3{font-family:var(--display);font-size:22px;margin:0}
+.prior .sub{margin:-4px 0 0}
+.prior-l{margin:0;font-size:14px;font-weight:600}
 .hint{color:var(--muted);font-size:15px;margin:0}
 @media (max-width:600px){.who h2{font-size:30px!important}.tpct b{font-size:42px}}
 </style>
@@ -97,7 +103,7 @@
     <a class="brand" href="#" aria-label="Home"><img src="icons/icon-192.png" alt="Region logo" width="76" height="76"></a>
     <div class="eyebrow"><span data-brand></span></div>
     <h1>Challenge</h1>
-    <p class="lede">The region's current challenge: its goals, the time left, and one PAX's progress on every goal, with each qualifying post, site visit, Q and event. The challenge sets the dates, so there's no date range. Find a PAX, or tap a name in the standings.</p>
+    <p class="lede">The region's challenge: its goals, the time left, and one PAX's progress on every goal, with each qualifying post, site visit, Q and event. The challenge sets the dates, so there's no date range. Find a PAX, or tap a name in the standings. Results of prior challenges are at the bottom.</p>
   </header>
 
   <section class="panel" id="noChallenge" hidden>
@@ -112,7 +118,8 @@
   <p class="find-err needs-data" id="findErr" aria-live="polite"></p>
   <span class="source" id="source" style="margin-top:-12px">Loading…</span>
 
-  <section class="panel needs-data">
+  <div class="seg ch-pick" id="chPick" role="group" aria-label="Challenge" hidden></div>
+  <section class="panel needs-data" id="chTop" style="scroll-margin-top:12px">
     <h2><span id="chTitle">Challenge</span><span data-info="challenge" data-what="The challenge"></span></h2>
     <p class="sub" id="chSub"></p>
     <div class="clock" id="chClock"></div>
@@ -135,22 +142,27 @@
       <div class="gks" id="meGoals"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="meSitesPanel">
       <h2>Challenge sites<span data-info="sites" data-what="Challenge sites"></span></h2>
       <p class="sub" id="meSitesSub"></p>
       <div class="stg" id="meSites"></div>
     </section>
 
-    <div class="two">
+    <div class="ev2">
       <section class="panel">
         <h2>Posts by month<span data-info="months" data-what="Posts by month"></span></h2>
         <p class="sub" id="meMonthsSub"></p>
         <div><div class="cols" id="meMonths"></div><div class="xlab" id="meMonthsX"></div></div>
       </section>
-      <section class="panel">
+      <section class="panel" id="meEventsPanel">
         <h2>1st F events<span data-info="events" data-what="1st F events"></span></h2>
-        <p class="sub" id="meEvSub"></p>
+        <p class="sub" id="meEventsSub"></p>
         <div class="sites" id="meEvents"></div>
+      </section>
+      <section class="panel" id="meEvents3Panel">
+        <h2>3rd F events<span data-info="events3" data-what="3rd F events"></span></h2>
+        <p class="sub" id="meEvents3Sub"></p>
+        <div class="sites" id="meEvents3"></div>
       </section>
     </div>
   </div></div>
@@ -169,15 +181,20 @@
     <ol class="tw-list" id="twList"></ol>
     <button class="more" id="twMore" type="button"></button>
   </section>
+
+  <section class="panel needs-data" id="priorPanel">
+    <h2>Prior challenges<span data-info="prior" data-what="Prior challenges"></span></h2>
+    <div class="priors" id="prior"></div>
+  </section>
   <p class="notes needs-data">Counts follow the same rules as the heatmap: only rows marked as a post count, Q-Source rows are left out of posts, and a PAX listed twice at the same workout counts once. AOs marked Q-Source-only on the Sites tab are left out. Q-Source posts and Qs count once per day. Retired PAX are hidden.</p>
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=115"></script>
-<script src="config.js?v=115"></script>
-<script src="data.js?v=115"></script>
-<script src="site.js?v=115"></script>
-<script src="tower.js?v=115"></script>
-<script src="challenge.js?v=115"></script>
+<script src="site-config.js?v=116"></script>
+<script src="config.js?v=116"></script>
+<script src="data.js?v=116"></script>
+<script src="site.js?v=116"></script>
+<script src="tower.js?v=116"></script>
+<script src="challenge.js?v=116"></script>
 </body>
 </html>
