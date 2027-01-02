@@ -167,29 +167,41 @@ function versaryStart(p,first,roster,prev){
   if(!c.length)return null;
   c.sort((a,b)=>a[0]-b[0]);return {t:c[0][0],src:c[0][1]};
 }
-// ---- Tower Data tab: qualifying 1st F events per PAX (Tower Challenge) -------
-const TOWER_CSV_URL = csvUrl(CONFIG, CONFIG.tabs.tower);   // only read when the CHALLENGE variable is set
-// -> {events:[event column names], pax: Map name -> {count, attended:[event names]}}
-function towerFromRows(rows){
+// ---- Tower Data tab: qualifying 1st F and 3rd F events per PAX (challenges) ----
+// -> {events:[1st F event names], events3:[3rd F event names], has3, pax: Map name -> {count, attended, count3, attended3}}
+// An event column belongs to the count column before it: after "1st F Events" it's a 1st F event, after
+// "3rd F Events" a 3rd F event (before either, 1st F). A blank count is worked out from the Ys.
+function towerFromRows(rows,tab=CONFIG.tabs.tower){
   const C=CONFIG.cols.tower,I=headerIndex(rows[0],C);
-  if(I.name<0)throw new Error(`${CONFIG.tabs.tower}: column not found: ${C.name}`);
-  const events=rows[0].map((h,i)=>({h:String(h).trim(),i})).filter(e=>e.h&&e.i!==I.name&&e.i!==I.events);
-  const pax=new Map();
+  if(I.name<0)throw new Error(`${tab}: column not found: ${C.name}`);
+  // Google answers with the sheet's first tab when a tab doesn't exist, so a challenge's own tab must have a count column
+  if(tab!==CONFIG.tabs.tower&&I.events<0&&I.events3<0)throw new Error(`${tab}: no ${C.events||C.events3} column`);
+  const is3=i=>I.events3>=0&&i>I.events3&&!(I.events>I.events3&&i>I.events);
+  const all=rows[0].map((h,i)=>({h:String(h).trim(),i})).filter(e=>e.h&&e.i!==I.name&&e.i!==I.events&&e.i!==I.events3);
+  const first=all.filter(e=>!is3(e.i)),third=all.filter(e=>is3(e.i)),pax=new Map();
+  const tally=(r,list,i)=>{const at=list.filter(e=>yes(r[e.i])).map(e=>e.h),n=i>=0?parseInt(r[i],10):NaN;return [Number.isFinite(n)?n:at.length,at]};
   for(const r of rows.slice(1)){const name=(r[I.name]||"").trim();if(!name||isRetiredName(name)||isClosedName(name))continue;
-    const attended=events.filter(e=>yes(r[e.i])).map(e=>e.h);
-    const n=I.events>=0?parseInt(r[I.events],10):NaN;
-    pax.set(name,{count:Number.isFinite(n)?n:attended.length,attended})}
-  const out={events:events.map(e=>e.h),pax};
-  if(pax.size)cachePut("tower",{events:out.events,pax:[...pax]});
-  return out;
+    const [count,attended]=tally(r,first,I.events),[count3,attended3]=tally(r,third,I.events3);
+    pax.set(name,{count,attended,count3,attended3})}
+  return {events:first.map(e=>e.h),events3:third.map(e=>e.h),has3:I.events3>=0,pax};
 }
-function towerFromCache(){const c=cacheGet("tower");return c?{events:c.data.events,pax:new Map(c.data.pax)}:null}
+// Every challenge's event tab (most share Tower Data): tab name -> towerFromRows() result. Only tabs a goal needs are read
+const towerTabs=()=>HAS_CHALLENGE?[...new Set(CONFIG.challenges.filter(challengeHasEvents).map(c=>c.tab))]:[];
+function towersFromCache(){const c=cacheGet("towers"),out=new Map();
+  for(const t of towerTabs()){const x=c&&c.data[t];if(x)out.set(t,{...x,pax:new Map(x.pax)})}
+  return out}
+// Resolves to the saved copies with every tab that could be read swapped for live data
+function fetchTowers(){
+  const out=towersFromCache();
+  return Promise.allSettled(towerTabs().map(t=>fetchCSV(csvUrl(CONFIG,t)).then(rows=>{const x=towerFromRows(rows,t);if(x.pax.size)out.set(t,x)}))).then(()=>{
+    if(out.size)cachePut("towers",Object.fromEntries([...out].map(([t,x])=>[t,{...x,pax:[...x.pax]}])));return out});
+}
 
 // ---- Saved copy: the last live data, kept only in this browser ----------------
 // Each page shows the saved copy straight away, then swaps in the live sheet and
 // saves it again. Only the parsed fields the site uses are stored (never the raw
 // sheet), keyed by sheet and tab so another sheet's data is never shown.
-const CACHE_TABS={workouts:"master",sites:"sites",roster:"roster",tower:"tower",previous:"previous"};
+const CACHE_TABS={workouts:"master",sites:"sites",roster:"roster",towers:"tower",previous:"previous"};
 const cacheKey=part=>`stats-cache:${sheetIdOf(part==="previous"?CONFIG.previous:CONFIG.sheet)}:${CONFIG.tabs[CACHE_TABS[part]]}:${part}`;
 function cachePut(part,data){try{localStorage.setItem(cacheKey(part),JSON.stringify({saved:Date.now(),data}))}catch(e){}}
 function cacheGet(part){try{const v=JSON.parse(localStorage.getItem(cacheKey(part))||"null");return v&&v.data!=null?v:null}catch(e){return null}}

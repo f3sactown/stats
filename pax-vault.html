@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="stats-build" content="115">
+<meta name="stats-build" content="116">
 <script>window.__manifestInPage=!!document.querySelector('link[rel="manifest"]')</script>
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,13 +18,13 @@
 <title>PAX Vault</title>
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem("hm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="palette.js?v=115"></script>
+<script src="palette.js?v=116"></script>
 <script>try{var q=location.search,app=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone||/[?&]app\b/.test(q),inside=!!document.referrer&&new URL(document.referrer).origin===location.origin;if(/[?&]splash\b/.test(q)||(app&&!inside))document.documentElement.classList.add("splashing")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="site.css?v=115">
-<link rel="stylesheet" href="palettes.css?v=115">
-<link rel="stylesheet" href="charts.css?v=115">
+<link rel="stylesheet" href="site.css?v=116">
+<link rel="stylesheet" href="palettes.css?v=116">
+<link rel="stylesheet" href="charts.css?v=116">
 <style>
 /* PAX Vault: one PAX's record, plus region leaderboards */
 .finder{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -58,7 +58,7 @@
 .tpct .pbar{flex:1;min-width:160px;height:14px;border-radius:7px}
 .tpct .done{font:600 13px var(--body);color:var(--good)}
 .tparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px}
-.tp{display:grid;grid-template-columns:7.5em 1fr auto;align-items:center;gap:10px;font-size:14px}
+.tp{display:grid;grid-template-columns:8.5em 1fr auto;align-items:center;gap:10px;font-size:14px}
 .tp .lab{font-weight:600}
 .tp .pbar{width:100%}
 .tp .val{font:500 12px var(--mono);color:var(--muted);white-space:nowrap;min-width:10ch;text-align:right}
@@ -184,6 +184,7 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
 
       <section class="panel tower">
         <div class="card-head"><h2><span id="towerTitle">Tower Challenge</span><span data-info="tower" data-what="Tower Challenge"></span></h2><a class="more" id="towerGo" href="challenge.html">Full details →</a></div>
+        <div class="seg ch-pick" id="towerPick" role="group" aria-label="Challenge" hidden></div>
         <p class="sub" id="towerSub"></p>
         <div class="tpct" id="towerPct"></div>
         <div class="tparts" id="towerParts"></div>
@@ -300,12 +301,12 @@ table.t th .info{margin-left:2px;vertical-align:-4px}
   <footer class="foot" id="foot"></footer>
 </div>
 
-<script src="site-config.js?v=115"></script>
-<script src="config.js?v=115"></script>
-<script src="data.js?v=115"></script>
-<script src="site.js?v=115"></script>
-<script src="picker.js?v=115"></script>
-<script src="tower.js?v=115"></script>
-<script src="vault.js?v=115"></script>
+<script src="site-config.js?v=116"></script>
+<script src="config.js?v=116"></script>
+<script src="data.js?v=116"></script>
+<script src="site.js?v=116"></script>
+<script src="picker.js?v=116"></script>
+<script src="tower.js?v=116"></script>
+<script src="vault.js?v=116"></script>
 </body>
 </html>

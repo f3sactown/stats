@@ -42,15 +42,18 @@ function regionSettings(){
   const c = CONFIG, e = escHTML, none = `<span class="muted">not set</span>`;
   const link = u => u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(u)}</a>` : none;
   const map = obj => `<div class="map">${Object.entries(obj).map(([k,v]) => `<span>${e(k)}</span><span>${v ? e(v) : none}</span>`).join("")}</div>`;
-  const tabs = ["master", "sites", "roster"].concat(c.challenge ? ["tower"] : [], c.previous ? ["previous"] : []);
+  const tabs = ["master", "sites", "roster"].concat(c.challenges.some(challengeHasEvents) ? ["tower"] : [], c.previous ? ["previous"] : []);
   const cols = tabs.map(t => {
     const fields = {...c.cols[t]}; if (t === "sites" && !c.challenge) delete fields.challenge;
     if (t === "master" && !c.downrange){ delete fields.drLocation; delete fields.drVerified }   // only with DOWNRANGE
+    if (t === "tower" && !c.challenges.some(x => x.events3)) delete fields.events3;   // only with a 3rd F goal
     if (!SHOW_QSOURCE) for (const f of QSOURCE_COLS[t] || []) delete fields[f];   // FiA: no Q-Source
     return `<div><b>${e(c.tabs[t] || t)}</b> <span class="muted">(${t})</span>${map(fields)}</div>`;
   }).join("");
   const ch = c.challenge
-    ? map(Object.fromEntries(CHALLENGE_KEYS.filter(k => SHOW_QSOURCE || !QSOURCE_GOALS.includes(k)).map(k => [k, c.tower[k]])))   // FiA: no Q-Source goals
+    ? `<div class="grp">${c.challenges.map(x => `<div><b>${e(x.name)}</b> <span class="muted">(${{on: "running now", before: "not started", over: "ended"}[challengePhase(x)]})</span>${
+        map({start: x.start, end: x.end, ...Object.fromEntries(CHALLENGE_GOALS.filter(k => x[k]).map(k => [k, String(x[k])])),
+          ...(challengeHasEvents(x) ? {tab: x.tab} : {}), ...(x.siteVisits || x.siteQs ? {sites: x.sites.join(", ") || `${c.cols.sites.challenge || "Challenge"} = Y on ${c.tabs.sites}`} : {})})}</div>`).join("")}</div>`
     : `<span class="muted">Not set, so the challenge sections are hidden.</span>`;
   const rows = [
     ["ORG", e(c.org) || none],

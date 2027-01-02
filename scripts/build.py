@@ -19,8 +19,11 @@ There are no defaults: everything comes from these variables.
 
   Optional
   LIGHT_THEME_LOGO  the logo to show in light mode, like LOGO_URL. Without it, LOGO_URL shows in both.
-  CHALLENGE  JSON: the yearly challenge's name and every goal, e.g. {"name": "Tower Challenge", "year": 2026,
-             "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}.
+  CHALLENGE  JSON: a challenge's name, dates and goals, e.g. {"name": "Tower Challenge", "year": 2026,
+             "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1},
+             or a list of them: [{...}, {...}]. Dates are "year" or "start" and "end" (2027-01-01). Only the
+             goals you set count; also "siteQs" (Qs at a site that complete it instead of visits) and
+             "events3" (3rd F events). "tab" names another tab for its events and "sites" lists its sites.
              Without it, the challenge sections are hidden.
   PREVIOUS_REGION  Google Sheet link or ID of the region PAX came from (shared as "Anyone with the link").
              A PAX's first post there is their F3versary and their Joined date. Needs TABS "previous" and
@@ -57,7 +60,7 @@ def env(name):
     return (os.environ.get(name) or "").strip()
 
 
-def env_json(name):
+def env_json(name, listed=False):
     raw = env(name)
     if not raw:
         return None
@@ -65,7 +68,11 @@ def env_json(name):
         v = json.loads(raw)
     except json.JSONDecodeError as e:
         return problem(name, f"isn't valid JSON ({e.msg} at character {e.pos})")
-    if not isinstance(v, dict):
+    if listed and isinstance(v, dict):
+        v = [v]                     # one on its own is a list of one
+    if listed and not (isinstance(v, list) and all(isinstance(x, dict) for x in v)):
+        return problem(name, "must be a JSON object, like {...}, or a list of them, like [{...}, {...}]")
+    if not listed and not isinstance(v, dict):
         return problem(name, "must be a JSON object, like {...}")
     return v
 
@@ -73,7 +80,7 @@ def env_json(name):
 def run_config_js(cfg):
     """Run config.js (the pages' own check) with these settings: its field list and what's missing."""
     js = (f"const DEFAULT_CONFIG = {json.dumps(cfg)};\n" + (ROOT / "config.js").read_text() +
-          "\nprocess.stdout.write(JSON.stringify({fields: FIELD_INFO, challenge: CHALLENGE_KEYS, downrange: DOWNRANGE_KEYS, setup: SETUP}))")
+          "\nprocess.stdout.write(JSON.stringify({fields: FIELD_INFO, challenge: CHALLENGE_KEYS, goals: CHALLENGE_GOALS, downrange: DOWNRANGE_KEYS, setup: SETUP}))")
     try:
         return json.loads(subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout)
     except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as e:
@@ -103,18 +110,26 @@ def config():
                 problem("COLUMNS", f'"{tab}" has no field "{f}" (use {", ".join(schema["fields"][tab]["fields"])})')
             elif isinstance(header, str):
                 cfg["cols"][tab][f] = header
-    ch = env_json("CHALLENGE")
-    if ch is not None:
-        cfg["tower"] = {}
+    for ch in env_json("CHALLENGE", listed=True) or []:
+        c = {}
         for k, v in ch.items():
             if k not in schema["challenge"]:
                 problem("CHALLENGE", f'has an unknown key "{k}" (use {", ".join(schema["challenge"])})')
-            elif k == "name":
-                cfg["tower"]["name"] = v if isinstance(v, str) else ""
+            elif k == "sites":
+                if isinstance(v, list) and all(isinstance(x, str) for x in v):
+                    c[k] = v
+                else:
+                    problem("CHALLENGE", '"sites" must be a list of AO names, like ["The Rock", "The River"]')
+            elif k not in schema["goals"] and k != "year":   # name, start, end, tab
+                if isinstance(v, str):
+                    c[k] = v
+                else:
+                    problem("CHALLENGE", f'"{k}" must be text in quotes')
             elif isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
                 problem("CHALLENGE", f'"{k}" must be a number 0 or more')
             else:
-                cfg["tower"][k] = int(v)
+                c[k] = int(v)
+        cfg.setdefault("challenges", []).append(c)
     dr = env_json("DOWNRANGE")
     if dr is not None:
         cfg["downrange"] = {}
@@ -221,7 +236,7 @@ def make_icons(data, var="LOGO_URL"):
 PAGES = {   # file -> (page name, description); the old addresses redirect, so they preview as their new page
   "gloom-report.html": ("Gloom Report", "Region totals, trends, workout sizes, leaderboards and FNGs for {b}."),
   "pax-vault.html":    ("PAX Vault", "Every {b} PAX's record: posts, Qs, streaks, milestones and where they rank."),
-  "challenge.html":    ("Challenge", "The {b} challenge: the goals, the time left, each PAX's progress and the standings."),
+  "challenge.html":    ("Challenge", "{b} challenges: the goals, the time left, each PAX's progress, the standings and prior results."),
   "downrange.html":    ("Downrange", "Log a {b} post, Q or Q-Source from another region for credit."),
   "site-query.html":   ("Site Query", "Everything about one {b} AO: attendance, Qs, FNGs and regulars."),
   "q-wrangler.html":   ("Q Wrangler", "Who should Q next at {b}: future VQs, PAX due for a Q, veteran Qs to help, and AOs leaning on one Q."),
@@ -380,7 +395,7 @@ def main():
             print(f"::warning::{p['name']} {p['why']}")
         print(f"Built _site, but the site isn't set up yet ({len(setup)} to fix); every page explains what to set.")
     else:
-        print(f"Built _site for {brand} ({cfg['app']}){'' if 'tower' in cfg else ', no challenge'}; sheet {cfg['sheet']}; logo {cfg['logo']}")
+        print(f"Built _site for {brand} ({cfg['app']}){'' if cfg.get('challenges') else ', no challenge'}; sheet {cfg['sheet']}; logo {cfg['logo']}")
 
 
 if __name__ == "__main__":

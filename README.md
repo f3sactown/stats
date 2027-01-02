@@ -74,7 +74,7 @@ Every card panel, the summary cards and the heatmap grid have a small download b
 - Average PAX by day of week, posts by AO city (from the Sites tab), and posts by each PAX's home region (from the Roster).
 - Sortable AO table.
 - Leaderboards: most posts, most Qs and longest streaks in the range (a Days / Weeks toggle, remembered in the browser; daily streaks count consecutive region workout days); tap a name to open that PAX in the PAX Vault.
-- **Tower Challenge** standings for the challenge year, most complete first, listing only PAX who have finished or can still finish in the days left (up to two workouts a day after the newest one in the sheet, each challenge site once each time it meets, Q-Source on the days a Q-Source site meets; a site that meets on the newest day but isn't in the sheet yet still counts; 1st F events don't rule anyone out). A "Show all PAX" checkbox adds the rest, dimmed and tagged "Out of time". Each row has Tower % with a bar, and a chip per goal (posts, sites, Qs, Q Source, Q Source Qs, 1st F events) that fills with progress and ticks when met. Goals wrap under the name, so nothing scrolls sideways on a phone. Top 15, then "Show all". Same maths as the PAX Vault (`tower.js`); downrange PAX and 2.0s are left out.
+- **Challenge** standings over the challenge's dates (with several running, buttons switch between them), most complete first, listing only PAX who have finished or can still finish in the days left (up to two workouts a day after the newest one in the sheet, each challenge site once each time it meets, Q-Source on the days a Q-Source site meets; a site that meets on the newest day but isn't in the sheet yet still counts; 1st F and 3rd F events don't rule anyone out). A "Show all PAX" checkbox adds the rest, dimmed and tagged "Out of time". Each row has Tower % with a bar, and a chip per goal (posts, sites, Qs, Q Source, Q Source Qs, 1st F and 3rd F events; only the goals the challenge has) that fills with progress and ticks when met. Goals wrap under the name, so nothing scrolls sideways on a phone. Top 15, then "Show all". Same maths as the PAX Vault (`tower.js`); downrange PAX and 2.0s are left out.
 - FNG's (PAX marked as an FNG on a post in the period). Kotters and Q Kotters are on their own page, [Kotter Corner](#kotter-corner).
 
 Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-90`, `#this-year`, `#last-year`, `#all`, or an exact range like `#2026-01-01_2026-03-31`. Totals compare against the matching earlier period: the same days last month or last year for the calendar presets, otherwise the same number of days just before.
@@ -98,28 +98,31 @@ Link straight to a range with `#this-month`, `#last-month`, `#last-30`, `#last-9
 - Cards: posts (with rank), Q's (and Q rate), AOs visited, posts per week, Post % (posts ÷ region workout days since their first post), longest and current streak in days (consecutive region workout days with a post) or weeks, switched with a Days / Weeks toggle shared with the Gloom Report, last post, average workout size, and Q Source (sessions attended and led, from the QSource and Q QSource columns; separate from workouts).
 - Attendance calendar (one square per day; darker with a number when they posted at 2+ workouts that day, Q days ringed in gold, a green dot on Q-Source days), posts per month, posts by weekday, workout buddies.
 - Milestones (1st, 25, 50, 100… posts; 1st, 10, 25… Qs) with the AO and date reached, and the next one to go.
-- **Tower Challenge** progress for the challenge year: posts, every challenge site 3 times (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F events (Tower Data tab), with a bar per goal and a chip per challenge site showing visits. Tap the panel (or Full details →) to open it on the Challenge page.
+- **Challenge** progress (with several running, buttons switch between them): posts, every challenge site 3 times or Q'd (Sites › Challenge = Y), Qs, Q Source posts and Qs, and qualifying 1st F and 3rd F events (Tower Data tab), whichever goals the challenge has, with a bar per goal and a chip per challenge site showing visits. Tap the panel (or Full details →) to open it on the Challenge page.
 - **Where they've posted:** a tile for every AO the PAX posted at in the period, shaded by visits (darkest = most), with visits, share of their posts, Qs there and the latest visit; active AOs they haven't been to show dashed with 0, and a bar counts active AOs visited. Tap a tile for every visit there, with dates, PAX count and who Q'd.
 - **Where they've Q'd:** every active AO (Sites tab, not retired or Q-Source only), filled in where the PAX has Q'd with the count and last Q date, outlined where they haven't yet; all time. Tap a tile for every Q there, with dates and co-Qs.
 - Q Source sessions, special events (AO names with a year or CSAUP), Q history and a full workout log (its count matches the Posts card).
 - **Leaderboards** (formerly Region tables): each tab shows the top 10 and, below a gap ("⋯ 137 more PAX ⋯"), the selected PAX's own row highlighted with their rank and 2 PAX either side, e.g. "Bam Bam: #150 of 299". The selected PAX is always ranked even if a checkbox would hide them, a note says when they aren't on a list (e.g. Kotter), and **Show all** lists everyone. Tabs, matching the F3 South Fork tools: **All PAX** (posts, Q, 1st post, Post %, Daily Streak, Q ratio), **Kotter** (last post 14–364 days ago), **Q Kotter** (last Q 30–364 days ago), **Q Source** (from the QSource and Q QSource columns), **AOs** (different AOs each PAX posted at; pick a month for "this month's AOs") and **Tower Challenge** (everyone's progress, ranked). Checkboxes above the region tables choose whether to include downrange PAX (a region in parentheses, e.g. Raid (Delta)) and 2.0s; both unchecked by default and remembered in the browser. Kotter and Q Kotter list the longest-gone first. Their **Export list** button copies or downloads the list, either formatted as `| @Name | Days Since |` rows or as plain `@Name @Name …`.
 
-The challenge (name and goals) comes from the optional `CHALLENGE` repository variable; without it these sections are hidden. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
+The challenge (name, dates and goals) comes from the optional `CHALLENGE` repository variable; without it these sections are hidden. Tower % = everything done, with each goal capped at its target, ÷ everything required, which ranks PAX the same way as the F3 South Fork tools.
 
 Link straight to a PAX with `pax-vault.html#pax=Name` (add `&range=this-year`, `&range=2026-01-01_2026-12-31`, …).
 
 ## Challenge
 
-`challenge.html` (the **Challenge** tab, shown only when the `CHALLENGE` variable is set) has every detail of the current challenge. There's no date range: the challenge runs January 1 – December 31 of its year.
+`challenge.html` (the **Challenge** tab, shown only when the `CHALLENGE` variable is set) has every detail of the current challenge. There's no date range: the challenge sets the dates.
 
-- **The challenge:** its goals, the days left (with how much of the year has gone) and the region at a glance: PAX in the running, how many are complete or at 75%+, and the average.
+- **Several challenges:** the current ones are at the top, with buttons to switch between them and any coming up. When nothing is running, the last one that ended stays on top.
+- **Prior challenges** (at the bottom): each ended challenge's dates, goals, how many took part and finished, and who finished. **See full results** opens the whole page for it.
+
+- **The challenge:** its goals, the days left (with how much of it has gone) and the region at a glance: PAX in the running, how many are complete or at 75%+, and the average.
 - **One PAX** (find them by name, tap a name in the standings, or tap the Tower Challenge panel in their PAX Vault): rank, goals met, the challenge % with a bar, and a card per goal with what's left, the pace needed each week and whether they're on pace. Tap a goal for every post, Q, Q-Source session or event that counts.
-- **Challenge sites:** a tile per site (with its day and city) showing visits out of the number needed; tap one for each visit.
-- **Posts by month** against the even pace for the posts goal, and the **1st F events** with the ones they attended ticked.
-- **Standings:** everyone who has posted in the challenge year, most complete first (downrange PAX and 2.0s left out); tap a name to see their progress.
-- **Who can still finish** (at the bottom): the same standings graphic as the Gloom Report (Tower % bar and a chip per goal), listing only PAX who have finished or can still finish, with a "Show all PAX" checkbox; the picked PAX is highlighted and tapping a row picks that PAX.
+- **Challenge sites:** a tile per site (with its day and city) showing visits out of the number needed (and Qs there, when a Q completes a site); tap one for each visit.
+- **Posts by month** against the even pace for the posts goal, and the **1st F events** and **3rd F events** with the ones they attended ticked.
+- **Standings:** everyone who posted during the challenge, most complete first (downrange PAX and 2.0s left out); tap a name to see their progress.
+- **Who can still finish:** the same standings graphic as the Gloom Report (Tower % bar and a chip per goal), listing only PAX who have finished or can still finish, with a "Show all PAX" checkbox; the picked PAX is highlighted and tapping a row picks that PAX.
 
-Link straight to a PAX with `challenge.html#pax=Name`. Tapping a PAX's row in the Gloom Report's Tower Challenge standings opens here too.
+Link straight to a PAX with `challenge.html#pax=Name`, or to another challenge with `&ch=tower-challenge-2026` (its name and year). Tapping a PAX's row in the Gloom Report's Tower Challenge standings opens here too.
 
 ## Downrange
 
@@ -207,7 +210,7 @@ Only these sheet columns are used; everything else in the sheet is ignored:
 | --- | --- |
 | Master Data | Post Date, AO Name, PAX Name, FNG, Post, Q, QSource, Q QSource, DR Location and DR Verified (with `DOWNRANGE`) |
 | Sites | AO Name, Day, City, Q Source, Q Source Only, Retired, Challenge |
-| Tower Data | PAX Name, 1st F Events, and one column per qualifying 1st F event (Y = attended) |
+| Tower Data (or the tab a challenge names) | PAX Name, 1st F Events and one column per qualifying 1st F event, then 3rd F Events and one column per qualifying 3rd F event (Y = attended) |
 | Roster | F3 Name, Date Joined, Region, Date Named (optional) |
 | Previous region's sheet (`PREVIOUS_REGION`, optional) | Master Data: Post Date, PAX Name |
 
@@ -253,9 +256,9 @@ No code changes needed. Everything region-specific comes from **repository varia
    | `LIGHT_THEME_LOGO` | Optional. The logo shown in light mode, set the same way as `LOGO_URL`; `LOGO_URL` then shows in dark mode. With only one of the two set, it's used everywhere (light and dark mode, icons and link previews). The favicon, app icons and link previews always use `LOGO_URL` when it's set. | `logos/my-logo-light.png` |
    | `WEBSITE` | Where the logo links to | `https://example.com/` |
    | `APP_NAME` | Name under the home-screen icon | `Stats` |
-   | `TABS` | Every tab name, as JSON: `master`, `sites`, `roster` (and `tower` with `CHALLENGE`, `previous` with `PREVIOUS_REGION`) | `{"master": "Master Data", "sites": "Sites", "roster": "Roster", "tower": "Tower Data"}` |
-   | `COLUMNS` | Every column header, as JSON by tab then field. Fields: `master` date, ao, pax, fng, post, q, qsource, qqsource (and drLocation, drVerified with `DOWNRANGE`); `sites` ao, day, city, qsource, qsourceOnly, retired (and challenge with `CHALLENGE`); `roster` name, joined, region, named (optional: Date Named); `tower` name, events (with `CHALLENGE`); `previous` date, pax (with `PREVIOUS_REGION`) | `{"master": {"date": "Post Date", "ao": "AO Name", …}, "sites": {…}, "roster": {…}}` |
-   | `CHALLENGE` | Optional. The yearly challenge's `name` and every goal: `year`, `posts`, `siteVisits`, `qs`, `qsourceQs`, `qsource`, `events`. Leave it out and the challenge sections (Gloom Report standings, PAX Vault progress card and table) are hidden, and the Tower Data tab isn't read. | `{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}` |
+   | `TABS` | Every tab name, as JSON: `master`, `sites`, `roster` (and `tower` with a `CHALLENGE` that has event goals, `previous` with `PREVIOUS_REGION`) | `{"master": "Master Data", "sites": "Sites", "roster": "Roster", "tower": "Tower Data"}` |
+   | `COLUMNS` | Every column header, as JSON by tab then field. Fields: `master` date, ao, pax, fng, post, q, qsource, qqsource (and drLocation, drVerified with `DOWNRANGE`); `sites` ao, day, city, qsource, qsourceOnly, retired (and challenge with `CHALLENGE`); `roster` name, joined, region, named (optional: Date Named); `tower` name, events, events3 (with a `CHALLENGE` that has `events` or `events3` goals); `previous` date, pax (with `PREVIOUS_REGION`) | `{"master": {"date": "Post Date", "ao": "AO Name", …}, "sites": {…}, "roster": {…}}` |
+   | `CHALLENGE` | Optional. A challenge's name, dates and goals, or a list of several: see [Set up a challenge](#set-up-a-challenge). Leave it out and the challenge sections (Challenge page, Gloom Report standings, PAX Vault progress card and table) are hidden, and the Tower Data tab isn't read. | `{"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15, "qsourceQs": 1, "qsource": 20, "events": 1}` |
    | `PREVIOUS_REGION` | Optional. The Google Sheet link (or ID) of the region PAX came from, shared as Anyone with the link. A PAX's first post there becomes their F3versary and PAX Vault Joined date (if earlier than their Date Named or FNG post here). Needs `TABS` `previous` (its workout tab) and `COLUMNS` `previous` (`date`, `pax`). | `https://docs.google.com/spreadsheets/d/…/edit` |
    | `DOWNRANGE` | Optional. Turns on the Downrange page: `url` (the sheet's Apps Script web app, from `scripts/downrange.gs`), `email` (where PAX send the group photo) and `ao` (the AO name written, e.g. Downrange), and optionally `start` (no entries dated before it; until that day the form is locked with a note saying when it starts). Needs `COLUMNS` `master` `drLocation` and `drVerified`, and the Apps Script set up as in [Downrange › Turn it on](#turn-it-on). | `{"url": "https://script.google.com/macros/s/…/exec", "email": "contact@example.com", "ao": "Downrange", "start": "2027-01-01"}` |
    | `AUTO_SYNC` | Optional. `off` stops the nightly update from the original (see Staying up to date) | `off` |
@@ -271,6 +274,39 @@ Variables, not secrets: the sheet has to be readable by anyone with the link for
 The Settings page shows the values the site was published with, read only.
 
 Try a build locally: set the variables in the shell (e.g. `REGION="Rose City" ORG=FiA …`), run `python3 scripts/build.py`, then serve `_site/` (needs Python 3 with Pillow, and Node).
+
+### Set up a challenge
+
+`CHALLENGE` is either one challenge, `{…}`, or a list, `[{…}, {…}]`, for several at once or to keep prior years' results. Each needs a `name`, its dates and at least one goal. Everything else is optional, and a goal you leave out isn't part of the challenge.
+
+| Key | What |
+| --- | --- |
+| `name` | e.g. `"Tower Challenge"`; its % is then called "Tower %" |
+| `year` | Runs January 1 – December 31 of that year |
+| `start`, `end` | Exact dates instead of a year, e.g. `"2027-03-01"`, `"2027-05-31"`. With no `end`, it runs to December 31 |
+| `posts` | Posts needed |
+| `siteVisits` | Visits needed at every challenge site |
+| `siteQs` | Qs at a site that complete it *instead of* the visits, e.g. `1`: each site is done with either, in any mix. Without `siteVisits`, every site must be Q'd |
+| `qs` | Qs needed |
+| `qsource`, `qsourceQs` | Q-Source posts and Q-Source Qs needed (F3 only) |
+| `events`, `events3` | Qualifying 1st F and 3rd F events needed |
+| `tab` | The sheet tab with this challenge's events, if it isn't `TABS` `tower`. A tab per year keeps last year's events |
+| `sites` | This challenge's sites, e.g. `["The Rock", "The River"]`. Without it, sites marked Challenge = Y on the Sites tab. List them for a challenge that's over, so changing the Y's doesn't change its results |
+
+**Events tab:** `PAX Name`, then `1st F Events` followed by a column for each 1st F event, then `3rd F Events` followed by a column for each 3rd F event, with a Y for each PAX who attended. The order matters: an event counts toward the column before it. The two count columns can be a formula, a number, or blank (the Y's are then counted). For 3rd F, add `"events3": "3rd F Events"` to `COLUMNS` `tower`.
+
+Two years together, the new one counting a site as done with 3 visits or a Q and adding a 3rd F event:
+
+```json
+[
+  {"name": "Tower Challenge", "year": 2027, "posts": 150, "siteVisits": 3, "siteQs": 1, "qs": 15,
+   "qsourceQs": 1, "qsource": 20, "events": 1, "events3": 1, "tab": "Tower Data 2027"},
+  {"name": "Tower Challenge", "year": 2026, "posts": 150, "siteVisits": 3, "qs": 15,
+   "qsourceQs": 1, "qsource": 20, "events": 1}
+]
+```
+
+Challenges move by themselves: one shows as coming up before its start, on top while it runs, and under Prior challenges once it's over.
 
 ## Versioning
 
@@ -293,10 +329,10 @@ The script updates `VERSION`, `BUILD`, the version shown on the page, and adds a
 | `heatmap.html` | Heatmap page |
 | `gloom-report.html`, `insights.js` | Gloom Report page (formerly Insights): KPIs, trends, workout-size histogram, AO table, leaderboards, FNG's, regulars gone quiet |
 | `site-query.html`, `aoquery.js` | Site (Q)uery page: one AO's numbers |
-| `tower.js` | Tower Challenge progress, shared by the Gloom Report, PAX Vault and Challenge page |
+| `tower.js` | Challenge progress, shared by the Gloom Report, PAX Vault and Challenge page |
 | `downrange.html`, `downrange.js` | Downrange page: log a post, Q or Q-Source at another region |
 | `scripts/downrange.gs` | The Google Sheet's Apps Script web app that writes Downrange entries |
-| `challenge.html`, `challenge.js` | Challenge page: the current challenge, one PAX's progress and the standings |
+| `challenge.html`, `challenge.js` | Challenge page: current and prior challenges, one PAX's progress and the standings |
 | `pax-vault.html`, `vault.js` | PAX Vault page: one PAX's record and the leaderboards |
 | `charts.css` | Shared card, chart and table styles |
 | `q-source.html`, `qsource.js` | Q-Source Matrix page |
